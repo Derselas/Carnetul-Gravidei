@@ -14,16 +14,21 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import type { Entity, Row } from "./model";
-const app = initializeApp({
+export const online = import.meta.env.MODE === "pages";
+const app = initializeApp(online ? {
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+} : {
   projectId: "demo-carnet",
   apiKey: "local-demo-only",
   authDomain: "localhost",
 });
 export const auth = getAuth(app);
-connectAuthEmulator(auth, window.location.origin, { disableWarnings: true });
+if (!online) connectAuthEmulator(auth, window.location.origin, { disableWarnings: true });
 export const ready = setPersistence(auth, inMemoryPersistence);
 export const db = getFirestore(app);
-connectFirestoreEmulator(db, "127.0.0.1", 8180);
+if (!online) connectFirestoreEmulator(db, "127.0.0.1", 8180);
 export const group = (k: string) => collection(db, "clinics", "cabinet", k);
 export type Change = { k: Entity; old?: Row; value: Row };
 export const id = () => crypto.randomUUID();

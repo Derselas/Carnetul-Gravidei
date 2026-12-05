@@ -35,7 +35,7 @@ import "@fontsource/dm-sans/500.css";
 import "@fontsource/dm-sans/600.css";
 import "@fontsource/dm-sans/700.css";
 import "./style.css";
-import { auth, ready, group } from "./store";
+import { auth, ready, group, online } from "./store";
 import {
   age,
   dating,
@@ -56,7 +56,7 @@ import { RecordView, byDate } from "./Record";
 import { Calendar } from "./Calendar";
 import { Brand, Botanical } from "./Brand";
 function Login() {
-  const [email, setEmail] = useState("medic@cabinet.test"),
+  const [email, setEmail] = useState(online ? "" : "medic@cabinet.test"),
     [password, setPassword] = useState(""),
     [visible, see] = useState(false),
     [busy, wait] = useState(false),
@@ -109,7 +109,7 @@ function Login() {
                 await signInWithEmailAndPassword(auth, email, password);
               } catch {
                 fail(
-                  "Autentificarea a eșuat. Verifică datele de acces și emulatoarele locale.",
+                  online ? "Autentificarea a eșuat. Verifică adresa de e-mail și parola." : "Autentificarea a eșuat. Verifică datele de acces și emulatoarele locale.",
                 );
               } finally {
                 wait(false);
@@ -160,13 +160,13 @@ function Login() {
               <ArrowRight size={17} />
             </button>
           </form>
-          <div className="demoHint">
+          {!online && <div className="demoHint">
             <ShieldCheck size={19} />
             <span>
               <b>Demo local</b>Cont fictiv · Parola de test se găsește în
               README.
             </span>
-          </div>
+          </div>}
         </div>
       </section>
     </main>
@@ -343,7 +343,7 @@ function Clinic({ user }: { user: User }) {
             Cabinet medical <ChevronRight size={14} /> <b>{page}</b>
           </span>
           <small>
-            <span className="greenDot" /> Demo local
+            <span className="greenDot" /> {online ? "Cabinet online" : "Demo local"}
           </small>
         </div>
         <div className="content">

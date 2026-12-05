@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 export async function makePdf(paper: HTMLElement) {
-  const response = await fetch("/fonts/DejaVuSans.ttf");
+  const response = await fetch(`${import.meta.env.BASE_URL}fonts/DejaVuSans.ttf`);
   if (!response.ok) throw Error("Font indisponibil");
   const bytes = new Uint8Array(await response.arrayBuffer());
   let binary = "";

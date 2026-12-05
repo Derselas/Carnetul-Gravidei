@@ -64,3 +64,9 @@ Serviciile ascultă pe loopback. Interfața locală acceptă numai autentificare
 ## Înainte de folosirea cu date reale
 
 Validările clinice și operaționale sunt descrise separat în [VALIDARE-CABINET.md](VALIDARE-CABINET.md).
+
+## GitHub Pages cu Firebase online
+
+Folosește un proiect Firebase dedicat. Activează Authentication cu Email/Password și creează baza Firestore implicită. Adaugă derselas.github.io în lista de domenii autorizate din Authentication. Verifică și publică regulile din firestore.rules pentru proiectul ales înainte de folosire. Din Firebase Console creează contul medicului și documentul clinics/cabinet/members/{UID} cu identificatorul contului și câmpurile name și role (medic). Seed-ul este destinat emulatorului local.
+
+Pentru build, furnizează configurația publică web prin VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_AUTH_DOMAIN și VITE_FIREBASE_API_KEY. Rulează `npm ci` și `npm run build -- --mode pages`, apoi publică fișierele generate din dist la rădăcina site-ului GitHub Pages. Verifică autentificarea și regăsirea unei fișe fictive în două sesiuni separate înainte de utilizare. Pentru date reale consultă VALIDARE-CABINET.md.

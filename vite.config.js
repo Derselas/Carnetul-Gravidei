@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 const authMethods = new Set([
   "/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
   "/identitytoolkit.googleapis.com/v1/accounts:lookup",
@@ -20,7 +20,15 @@ function restrictAuth(server) {
     next();
   });
 }
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  if (mode === "pages") {
+    const env = loadEnv(mode, process.cwd(), "VITE_");
+    for (const key of ["VITE_FIREBASE_PROJECT_ID", "VITE_FIREBASE_AUTH_DOMAIN", "VITE_FIREBASE_API_KEY"]) {
+      if (!env[key]?.trim()) throw new Error(`Lipsește ${key} pentru buildul GitHub Pages.`);
+    }
+  }
+  return {
+  base: mode === "pages" ? "/Carnetul-Gravidei/" : "/",
   optimizeDeps: { include: ["jspdf", "react/jsx-dev-runtime"] },
   plugins: [
     {
@@ -52,4 +60,5 @@ export default defineConfig({
       },
     },
   },
+  };
 });
