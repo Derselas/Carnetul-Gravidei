@@ -1,0 +1,66 @@
+# Carnetul gravidei
+
+Demo local pentru un cabinet de obstetrică și ginecologie, în limba română. Folosește React, TypeScript, Firebase Authentication și Firestore din Firebase Emulator Suite. Include un medic și opt paciente fictive. Toate fonturile și ilustrațiile sunt locale.
+
+## Instalare și pornire
+
+Ai nevoie de Node.js 24, npm și Java 21 în PATH. La prima instalare este necesar acces la internet pentru pachete și pentru descărcarea emulatorului Firestore. Din directorul proiectului, în primul terminal:
+
+```sh
+npm ci
+npm run emulators
+```
+
+Așteaptă mesajul „All emulators ready”. În al doilea terminal, din același director:
+
+```sh
+npm run seed
+npm run dev
+```
+
+Deschide **http://127.0.0.1:3000** pe calculatorul pe care rulează emulatoarele. Conectează-te cu **medic@cabinet.test** și parola **Cabinet-Demo-2026**. Sesiunea este în memorie. Reîncărcarea paginii cere autentificare. Browserul contactează Firestore pe 127.0.0.1:8180, iar serverul local intermediază autentificarea pe 127.0.0.1:9099.
+
+Seed-ul poate fi rulat din nou și păstrează cabinetul existent. Pentru oprire, folosește Ctrl+C în terminalul serverului și apoi în cel al emulatoarelor. Așteaptă exportul complet. Comanda de pornire importă automat ultimul export din `.demo-state`. O terminare forțată poate pierde modificările de după ultimul export. Exporturile, fișierele PDF și jurnalul conțin date din fișe.
+
+## Parcurs de utilizare
+
+- În **Paciente**, caută după nume și filtrează sarcinile active, încheiate sau fișele incomplete. O ciornă, o stare alergică neverificată, un istoric obstetrical incomplet ori o sarcină fără DPN confirmată apar în filtrul de completare.
+- **Adaugă pacientă** permite salvarea cu nume, prenume și data nașterii. În **Fișa pacientei**, completează alergiile, medicația, ultima revizuire, antecedentele și istoricul obstetrical. Marchează explicit dacă istoricul este complet.
+- În **Sarcină**, adaugă sau selectează o sarcină. Confirmarea DPN cere metodă, sursă, medic și dată. În lipsa confirmării, DUM produce o estimare provizorie. Informează-te din sursa documentată înainte de a introduce datele FIV. Aplicația nu stabilește automat termenul FIV sau praguri de redatare.
+- Calculatorul folosește zile calendaristice întregi. Referința 0+0 este DPN minus 280 de zile. Pentru date anterioare referinței sau date necunoscute, VG apare ca „—”. DPN este o estimare. Modificările păstrează motivul și valoarea veche. Programările au oră civilă în Europe/Bucharest.
+- În **Consultații**, înregistrează consultația direct sau pornind de la programare. Finalizarea unei programări salvează consultația și datarea de moment în aceeași tranzacție. O dată și o oră pentru vizita următoare creează o programare. Modifică explicit data sau starea din calendar. Graficul fetal apare numai la sarcinile documentate cu un singur făt.
+- **Încheie sarcina** cere data reală, rezultatul și motivul. Consultațiile și fișa sarcinii încheiate rămân în istoric. Medicul revizuiește separat programările viitoare. O nouă sarcină primește un identificator distinct.
+- **Rezumat PDF** prezintă conținutul exportului. **Descarcă PDF** generează în browser un document A4 paginat, cu font românesc încorporat și nume de fișier generic.
+
+Exemplul Ana Ionescu include o naștere prin cezariană și o pierdere de sarcină, alergie documentată, medicație activă și sarcină curentă cu DPN 24.03.2027. Selectează 05.12.2026 pentru a vedea VG 24+3. Programările demonstrative sunt relative la ziua inițializării cabinetului.
+
+## Verificări
+
+```sh
+npm run build
+npm test
+```
+
+Cu emulatoarele pornite și seed-ul aplicat:
+
+```sh
+npm run test:rules
+```
+
+Cu serverul web pornit, Chromium instalat și utilitarul pdftotext din Poppler în PATH:
+
+```sh
+npm run test:ui
+```
+
+Chromium este căutat în `/usr/bin/chromium`. Pe alt sistem setează variabila `CHROMIUM_PATH` la executabil. Testul creează o pacientă temporară și curăță numai documentele și PDF-ul propriu. Verifică scenariul obstetrical, alergiile, datarea păstrată la consultație, redatarea unei vizite viitoare, închiderea, conținutul PDF, sarcina ulterioară și calendarul. Testele de reguli folosesc un cont temporar din alt cabinet. Testele unitare acoperă termenul, anul bisect, schimbările orei și datarea necunoscută.
+
+## Organizarea datelor și limitele demo-ului
+
+În `clinics/{cabinet}`, colecțiile `members`, `patients`, `pregnancies`, `obstetric`, `allergies`, `medication`, `visits`, `appointments` și `audit` au responsabilități distincte. Datele de cont sunt în Authentication. Toate ID-urile fișelor sunt opace. Accesul din client cere autentificare și apartenență la cabinet. Mutările de fișe între paciente sunt restricționate. Regulile leagă fiecare scriere clinică de o intrare de audit nouă, în aceeași tranzacție, cu medic, timp de server, motiv și stările completă anterioară și ulterioară. Seed-ul reprezintă starea inițială a datelor fictive. Clientul nu poate modifica jurnalul sau rescrie consultațiile finalizate.
+
+Serviciile ascultă pe loopback. Interfața locală acceptă numai autentificarea, citirea sesiunii și reînnoirea tokenului. Emulatoarele brute și SDK-ul Admin sunt unelte de dezvoltare de încredere care trebuie să rămână pe mașina locală. Nu expune porturile Firebase sau serverul Vite în rețea. Nu există flux de înscriere publică, analytics, notificări sau integrare cu un calendar extern. Fișele rămân în memoria clientului pe durata sesiunii. Exportul pe disc aparține utilizatorului.
+
+## Înainte de folosirea cu date reale
+
+Validările clinice și operaționale sunt descrise separat în [VALIDARE-CABINET.md](VALIDARE-CABINET.md).

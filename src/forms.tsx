@@ -1,0 +1,239 @@
+import React, { useEffect, useRef, useState } from "react";
+import { X, Check, ClipboardPenLine } from "lucide-react";
+import { today, type Row } from "./model";
+export type Field = [string, string, string?, string[]?];
+export const choices = (k: string, l: string, ...o: string[]): Field => [
+  k,
+  l,
+  "select",
+  o,
+];
+export const yes = (k: string, l: string) => choices(k, l, "Nu", "Da");
+export const demographics: Field[] = [
+  ["last", "Nume", "text!"],
+  ["first", "Prenume", "text!"],
+  ["birth", "Data nașterii", "date!"],
+  ["phone", "Telefon", "tel"],
+  ["email", "E-mail", "email"],
+  yes("draft", "Fișă în ciornă"),
+];
+export const background: Field[] = [
+  ["medical", "Antecedente medicale", "area"],
+  yes("pinMedical", "Afișează antecedentele medicale în rezumat"),
+  ["surgical", "Antecedente chirurgicale", "area"],
+  yes("pinSurgical", "Afișează antecedentele chirurgicale în rezumat"),
+  ["gyn", "Antecedente ginecologice", "area"],
+  yes("pinGyn", "Afișează antecedentele ginecologice în rezumat"),
+  ["family", "Antecedente familiale", "area"],
+  yes("pinFamily", "Afișează antecedentele familiale în rezumat"),
+  choices("blood", "Grupă documentată", "", "0", "A", "B", "AB"),
+  choices("rh", "Rh documentat", "", "Pozitiv", "Negativ"),
+  yes("historyComplete", "Istoric obstetrical complet"),
+];
+export const datingFields: Field[] = [
+  ["lmp", "Prima zi a ultimei menstruații", "date"],
+  choices("sure", "Certitudinea DUM", "Necunoscută", "Sigură", "Nesigură"),
+  ["scan", "Data ecografiei de datare", "date"],
+  ["scanGA", "VG ecografică (săpt. + zile)", "ga"],
+  ["ivf", "Date FIV consemnate", "area"],
+  ["fetuses", "Număr de feți", "integer"],
+  ["due", "DPN confirmată clinic", "date"],
+  choices(
+    "method",
+    "Metoda de datare",
+    "",
+    "DUM",
+    "Ecografie de datare",
+    "FIV",
+    "Evaluare clinică",
+  ),
+  ["source", "Sursa datării"],
+  ["doctor", "Medic care confirmă"],
+  ["confirmed", "Data confirmării", "date"],
+];
+export const obstFields: Field[] = [
+  ["year", "An", "year"],
+  choices(
+    "result",
+    "Rezultat",
+    "",
+    "Naștere",
+    "Pierdere de sarcină",
+    "Întrerupere de sarcină",
+    "Alt rezultat",
+  ),
+  ["weeks", "VG la încheiere", "ga"],
+  ["children", "Număr de copii", "integer"],
+  choices("mode", "Modul nașterii", "", "Vaginală", "Cezariană", "Mixt"),
+  ["complications", "Complicații", "area"],
+];
+export const drugFields: Field[] = [
+  ["name", "Denumire", "text!"],
+  ["dose", "Doză"],
+  ["unit", "Unitate"],
+  ["route", "Cale de administrare"],
+  ["freq", "Frecvență"],
+  ["reason", "Motivul administrării"],
+  ["start", "Data începerii", "date"],
+  ["stop", "Data opririi", "date"],
+  choices("status", "Stare", "Activă", "Oprită"),
+];
+export const visitFields: Field[] = [
+  ["notes", "Observații", "area"],
+  ["bp", "Tensiune arterială (mmHg)"],
+  ["weight", "Greutate maternă (kg)", "decimal"],
+  ["fetal", "Greutate fetală estimată (g)", "decimal"],
+  ["labs", "Rezultate de laborator", "area"],
+  ["ultrasound", "Ecografie", "area"],
+  ["plan", "Planul medicului", "area"],
+  ["next", "Data următoarei vizite", "date"],
+  ["nextTime", "Ora următoarei vizite", "time"],
+];
+export type FormSpec = {
+  title: string;
+  fields: Field[];
+  initial?: Record<string, any>;
+  reason?: boolean;
+  render?: (v: Row) => React.ReactNode;
+  submit: (v: Row, reason: string) => Promise<void>;
+};
+export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
+  const [v, set] = useState<Row>(() =>
+      Object.assign(
+        { id: crypto.randomUUID() },
+        Object.fromEntries(
+          spec.fields.map(([k, , , opts]) => [k, opts?.[0] ?? ""]),
+        ),
+        spec.initial,
+      ),
+    ),
+    [busy, wait] = useState(false),
+    [error, fail] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) close();
+      }}
+    >
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          wait(true);
+          fail("");
+          try {
+            await spec.submit(v, v.auditReason || spec.title);
+            close();
+          } catch (err) {
+            fail(
+              err instanceof Error && !("code" in err)
+                ? err.message
+                : "Salvarea a eșuat. Verifică sesiunea și conexiunea locală.",
+            );
+          } finally {
+            wait(false);
+          }
+        }}
+      >
+        <header className="dialogHead">
+          <span className="iconTile">
+            <ClipboardPenLine />
+          </span>
+          <h2>{spec.title}</h2>
+          <button
+            type="button"
+            className="icon"
+            aria-label="Închide"
+            disabled={busy}
+            onClick={close}
+          >
+            <X />
+          </button>
+        </header>
+        <div className="fields">
+          {[
+            ...spec.fields,
+            ...(spec.reason
+              ? [["auditReason", "Motivul modificării", "area!"] as Field]
+              : []),
+          ].map(([k, l, t = "text", opts]) => {
+            const type = t.replace("!", ""),
+              required = t.endsWith("!");
+            return (
+              <label key={k} className={type === "area" ? "wide" : ""}>
+                {l}
+                {required ? " *" : ""}
+                {type === "select" ? (
+                  <select
+                    aria-label={l}
+                    value={v[k] ?? ""}
+                    onChange={(e) => set({ ...v, [k]: e.target.value })}
+                  >
+                    {opts?.map((o) => (
+                      <option key={o} value={o}>
+                        {o || "Nedocumentat"}
+                      </option>
+                    ))}
+                  </select>
+                ) : type === "area" ? (
+                  <textarea
+                    required={required}
+                    value={v[k] ?? ""}
+                    onChange={(e) => set({ ...v, [k]: e.target.value })}
+                  />
+                ) : (
+                  <input
+                    required={required}
+                    type={
+                      ["decimal", "integer", "year"].includes(type)
+                        ? "number"
+                        : type === "ga"
+                          ? "text"
+                          : type
+                    }
+                    step={type === "decimal" ? "any" : undefined}
+                    pattern={type === "ga" ? "[0-9]{1,2}[+][0-6]" : undefined}
+                    min={
+                      type === "year"
+                        ? 1900
+                        : ["decimal", "integer"].includes(type)
+                          ? 1
+                          : undefined
+                    }
+                    max={k === "birth" || k === "end" ? today() : undefined}
+                    value={v[k] ?? ""}
+                    onChange={(e) => set({ ...v, [k]: e.target.value })}
+                  />
+                )}
+              </label>
+            );
+          })}
+        </div>
+        {spec.render?.(v)}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        <footer>
+          <button
+            type="button"
+            className="secondary"
+            disabled={busy}
+            onClick={close}
+          >
+            Renunță
+          </button>
+          <button className="primary" disabled={busy}>
+            <Check size={16} /> {busy ? "Se salvează…" : "Salvează"}
+          </button>
+        </footer>
+      </form>
+    </dialog>
+  );
+}

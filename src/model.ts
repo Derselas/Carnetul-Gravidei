@@ -1,0 +1,90 @@
+export type Row = { id: string; version?: number; [key: string]: any };
+export const entities = [
+  "patients",
+  "pregnancies",
+  "obstetric",
+  "allergies",
+  "medication",
+  "visits",
+  "appointments",
+] as const;
+export type Entity = (typeof entities)[number];
+export type Data = Record<Entity, Row[]>;
+export const empty: Data = {
+  patients: [],
+  pregnancies: [],
+  obstetric: [],
+  allergies: [],
+  medication: [],
+  visits: [],
+  appointments: [],
+};
+export const today = () =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Bucharest" }).format(
+    new Date(),
+  );
+const day = (s: string) => Date.parse(s + "T00:00:00Z") / 86400000;
+export const shift = (s: string, n: number) =>
+  new Date((day(s) + n) * 86400000).toISOString().slice(0, 10);
+export const ga = (due: string, date: string) => {
+  const n = 280 + day(date) - day(due);
+  return !Number.isFinite(n) || n < 0 ? "—" : Math.floor(n / 7) + "+" + (n % 7);
+};
+export function dating(p: Row | undefined) {
+  return p?.due || (p?.lmp ? shift(p.lmp, 280) : "");
+}
+export function certainty(p: Row | undefined) {
+  return p?.due ? "Confirmată" : p?.lmp ? "Provizorie" : "Datare necunoscută";
+}
+export function age(birth: string, date: string) {
+  return (
+    Number(date.slice(0, 4)) -
+    Number(birth.slice(0, 4)) -
+    (date.slice(5) < birth.slice(5) ? 1 : 0)
+  );
+}
+export const fmt = (s: string) => (s ? s.split("-").reverse().join(".") : "—");
+export const nice = (
+  s: string,
+  opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" },
+) =>
+  new Intl.DateTimeFormat("ro-RO", { ...opts, timeZone: "UTC" }).format(
+    new Date(s + "T12:00:00Z"),
+  );
+export const full = (p: Row) => p.first + " " + p.last;
+export const outcome = [
+  "Naștere",
+  "Pierdere de sarcină",
+  "Întrerupere de sarcină",
+  "Alt rezultat",
+];
+export function historySummary(
+  rows: Row[],
+  complete: boolean,
+  current: boolean,
+) {
+  const births = rows.filter((r) => r.result === "Naștere"),
+    losses = rows.filter((r) => r.result === "Pierdere de sarcină");
+  return (
+    [
+      current && complete ? "Sarcina nr. " + (rows.length + 1) : "",
+      births.length
+        ? births.length +
+          " " +
+          (births.length === 1 ? "naștere anterioară" : "nașteri anterioare") +
+          (births.every((r) => r.mode === "Cezariană") ? " prin cezariană" : "")
+        : "",
+      losses.length
+        ? losses.length +
+          " " +
+          (losses.length === 1 ? "pierdere de sarcină" : "pierderi de sarcină")
+        : "",
+      !complete ? "Istoric incomplet" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ") || "Fără sarcini anterioare consemnate"
+  );
+}
+export function visitGA(v: Row, p: Row | undefined) {
+  return v.status === "Efectuată" ? v.ga || "—" : ga(dating(p), v.date);
+}

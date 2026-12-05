@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  ga,
+  shift,
+  dating,
+  certainty,
+  visitGA,
+  age,
+  historySummary,
+} from "../src/model.ts";
+test("DPN, depășirea termenului, an bisect și ora de vară/iarnă", () => {
+  for (const [d, expected] of [
+    ["2026-12-05", "24+3"],
+    ["2027-03-24", "40+0"],
+    ["2027-03-25", "40+1"],
+  ])
+    assert.equal(ga("2027-03-24", d), expected);
+  for (const d of ["2024-02-29", "2026-03-29", "2026-10-25"])
+    assert.equal(ga(shift(d, 280), shift(d, 1)), "0+1");
+  assert.equal(age("1990-12-06", "2026-12-05"), 35);
+  assert.equal(ga("", "2026-12-05"), "—");
+  assert.equal(certainty(undefined), "Datare necunoscută");
+  assert.equal(certainty({ id: "a", lmp: "2026-06-17" }), "Provizorie");
+  assert.equal(dating({ id: "a", lmp: "2026-06-17" }), "2027-03-24");
+});
+test("istoric și număr de nașteri independente de numărul copiilor", () => {
+  assert.equal(
+    historySummary(
+      [
+        { id: "1", result: "Naștere", mode: "Cezariană", children: "2" },
+        { id: "2", result: "Pierdere de sarcină" },
+      ],
+      true,
+      true,
+    ),
+    "Sarcina nr. 3 · 1 naștere anterioară prin cezariană · 1 pierdere de sarcină",
+  );
+  assert.match(historySummary([], false, true), /Istoric incomplet/);
+});
+test("consultația efectuată păstrează VG, programarea se recalculează", () => {
+  const a = { id: "a", date: "2026-12-05", status: "Programată" },
+    g = { id: "p", due: "2027-03-24" };
+  assert.equal(visitGA(a, g), "24+3");
+  g.due = "2027-03-31";
+  assert.equal(visitGA(a, g), "23+3");
+  assert.equal(a.date, "2026-12-05");
+  assert.equal(visitGA({ ...a, status: "Efectuată", ga: "24+3" }, g), "24+3");
+});

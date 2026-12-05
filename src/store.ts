@@ -1,0 +1,64 @@
+import { initializeApp } from "firebase/app";
+import {
+  getAuth,
+  connectAuthEmulator,
+  inMemoryPersistence,
+  setPersistence,
+} from "firebase/auth";
+import {
+  getFirestore,
+  connectFirestoreEmulator,
+  collection,
+  doc,
+  runTransaction,
+  serverTimestamp,
+} from "firebase/firestore";
+import type { Entity, Row } from "./model";
+const app = initializeApp({
+  projectId: "demo-carnet",
+  apiKey: "local-demo-only",
+  authDomain: "localhost",
+});
+export const auth = getAuth(app);
+connectAuthEmulator(auth, window.location.origin, { disableWarnings: true });
+export const ready = setPersistence(auth, inMemoryPersistence);
+export const db = getFirestore(app);
+connectFirestoreEmulator(db, "127.0.0.1", 8180);
+export const group = (k: string) => collection(db, "clinics", "cabinet", k);
+export type Change = { k: Entity; old?: Row; value: Row };
+export const id = () => crypto.randomUUID();
+export async function save(
+  changes: Change[],
+  reason: string,
+  expected: { k: Entity; row: Row }[] = [],
+) {
+  if (!auth.currentUser || !reason.trim())
+    throw Error("Modificarea necesită autentificare și motiv.");
+  const actor = auth.currentUser.uid;
+  await runTransaction(db, async (tx) => {
+    const refs = changes.map((c) => doc(group(c.k), c.value.id));
+    const snapshots = await Promise.all(refs.map((ref) => tx.get(ref)));
+    for (const { k, row } of expected) {
+      const snap = await tx.get(doc(group(k), row.id));
+      if (snap.data()?.version !== row.version)
+        throw Error("Fișa s-a modificat. Redeschide formularul.");
+    }
+    changes.forEach((c, i) => {
+      const before = snapshots[i].data() ?? null;
+      if ((before?.version ?? 0) !== (c.old?.version ?? 0))
+        throw Error("Fișa s-a modificat. Redeschide formularul.");
+      const auditId = id(),
+        after = { ...c.value, version: (before?.version ?? 0) + 1, auditId };
+      tx.set(refs[i], after);
+      tx.set(doc(group("audit"), auditId), {
+        actor,
+        at: serverTimestamp(),
+        entity: c.k,
+        target: c.value.id,
+        reason: reason.trim(),
+        before,
+        after,
+      });
+    });
+  });
+}

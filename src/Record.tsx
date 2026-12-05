@@ -1,0 +1,621 @@
+import { useState } from "react";
+import {
+  CalendarDays,
+  ChevronRight,
+  FileDown,
+  HeartPulse,
+  Plus,
+  Pencil,
+  ShieldPlus,
+  Pill,
+  ClipboardList,
+  Check,
+  Activity,
+} from "lucide-react";
+import {
+  age,
+  dating,
+  certainty,
+  full,
+  ga,
+  fmt,
+  today,
+  historySummary,
+  type Data,
+  type Row,
+} from "./model";
+import type { Actions } from "./actions";
+export const byDate = (a: Row, b: Row) =>
+  (a.date + " " + (a.time || "")).localeCompare(b.date + " " + (b.time || ""));
+const pins = ["medical", "surgical", "gyn", "family"];
+const marked = (p: Row) =>
+  pins
+    .filter((k) => p["pin" + k[0].toUpperCase() + k.slice(1)] === "Da" && p[k])
+    .map((k) => p[k])
+    .join(" · ");
+const med = (m: Row) =>
+  [m.name, [m.dose, m.unit].filter(Boolean).join(" "), m.route, m.freq]
+    .filter(Boolean)
+    .join(" · ");
+function Chart({
+  visits,
+  field,
+  title,
+}: {
+  visits: Row[];
+  field: string;
+  title: string;
+}) {
+  const points = visits
+    .filter((v) => v[field] && Number(v[field]) > 0)
+    .sort(byDate);
+  const values = points.map((v) => +v[field]),
+    min = Math.min(...values),
+    range = Math.max(...values) - min || 1;
+  const stamp = (v: Row) => Date.parse(v.date),
+    first = points.length ? stamp(points[0]) : 0,
+    span = points.length ? stamp(points.at(-1)!) - first || 1 : 1;
+  const coords = points.map((v) => [
+    18 + (264 * (stamp(v) - first)) / span,
+    60 - (45 * (+v[field] - min)) / range,
+  ]);
+  return (
+    <div className="chart">
+      <h4>{title}</h4>
+      {points.length ? (
+        <>
+          <svg viewBox="0 0 300 75" role="img" aria-label={title}>
+            <path d="M12 15H290 M12 38H290 M12 61H290" stroke="#e5dfea" />
+            <polyline
+              fill="none"
+              stroke="#865b98"
+              strokeWidth="2"
+              points={coords.map((a) => a.join(",")).join(" ")}
+            />
+            {coords.map(([x, y], i) => (
+              <circle key={i} cx={x} cy={y} r="3" fill="#795287" />
+            ))}
+          </svg>
+          <small>
+            {points.map((v) => fmt(v.date) + " · " + v[field]).join("　|　")}
+          </small>
+        </>
+      ) : (
+        <small>Fără măsurători înregistrate.</small>
+      )}
+    </div>
+  );
+}
+export function RecordView({
+  p,
+  g,
+  data,
+  act,
+  select,
+  back,
+}: {
+  p: Row;
+  g?: Row;
+  data: Data;
+  act: Actions;
+  select: (id: string) => void;
+  back: () => void;
+}) {
+  const [exportError, setExportError] = useState(false);
+  const [tab, setTab] = useState("Sarcină"),
+    [selectedDate, setDate] = useState(""),
+    [pdf, preview] = useState(false);
+  const date = selectedDate || g?.end || today();
+  const pregnancies = data.pregnancies.filter((x) => x.patient === p.id),
+    ob = data.obstetric.filter((x) => x.patient === p.id),
+    all = data.allergies.filter((x) => x.patient === p.id),
+    drugs = data.medication.filter((x) => x.patient === p.id),
+    visits = data.visits.filter((x) => x.pregnancy === g?.id).sort(byDate),
+    apps = data.appointments.filter((x) => x.pregnancy === g?.id).sort(byDate);
+  const reference = g?.end || g?.confirmed || g?.lmp || today(),
+    prior = [
+      ...ob.filter(
+        (x) => !x.year || Number(x.year) <= Number(reference.slice(0, 4)),
+      ),
+      ...pregnancies.filter(
+        (x) => x.id !== g?.id && x.end && x.end <= reference,
+      ),
+    ];
+  const history = historySummary(prior, p.historyComplete === "Da", !!g),
+    next =
+      !g?.end &&
+      apps.find((x) => x.status === "Programată" && x.date >= today()),
+    due = dating(g),
+    days = ga(due, date);
+  const row = (k: string, v: string) => (
+    <p key={k}>
+      <strong>{k}</strong>　{v || "—"}
+    </p>
+  );
+  const add = (l: string, fn: () => void) => (
+    <button className="secondary small" onClick={fn}>
+      <Plus size={15} />
+      {l}
+    </button>
+  );
+  const allergyText = [
+    p.allergy || "Neverificat",
+    ...(p.allergy === "Alergii documentate"
+      ? all.map((x) =>
+          [x.name, x.reaction, x.severity].filter(Boolean).join(" · "),
+        )
+      : []),
+  ].join(" · ");
+  const active =
+    drugs
+      .filter((d) => d.status === "Activă")
+      .map(med)
+      .join(" / ") ||
+    (p.reviewed
+      ? "Niciun tratament activ consemnat"
+      : "Medicație neverificată");
+  const vcard = (v: Row) => (
+    <article className="entry" key={v.id}>
+      <b>
+        {fmt(v.date)} · VG {v.ga} ({v.certainty})
+      </b>
+      <small>
+        {age(p.birth, v.date)} ani la consultație · DPN consemnată {fmt(v.due)}
+        {due !== v.due ? " · VG recalculată " + ga(due, v.date) : ""}
+      </small>
+      {[
+        ["Observații", v.notes],
+        ["TA (mmHg)", v.bp],
+        ["Greutate maternă (kg)", v.weight],
+        ["Greutate fetală estimată (g)", v.fetal],
+        ["Laborator", v.labs],
+        ["Ecografie", v.ultrasound],
+        ["Plan", v.plan],
+        ["Următoarea vizită", v.next ? fmt(v.next) + " " + v.nextTime : ""],
+      ]
+        .filter((x) => x[1])
+        .map(([k, val]) => row(k, val))}
+    </article>
+  );
+  if (pdf)
+    return (
+      <div className="export">
+        <div className="toolbar noPrint">
+          <button className="secondary" onClick={() => preview(false)}>
+            Înapoi la fișă
+          </button>
+          <button
+            className="primary"
+            onClick={async () => {
+              try {
+                setExportError(false);
+                await (
+                  await import("./pdf")
+                ).makePdf(document.querySelector(".paper")!);
+              } catch {
+                setExportError(true);
+              }
+            }}
+          >
+            <FileDown size={16} />
+            Descarcă PDF
+          </button>
+        </div>
+        {exportError && (
+          <p role="alert">
+            Exportul a eșuat. Verifică disponibilitatea fontului local.
+          </p>
+        )}
+        <article className="paper">
+          <small>CARNETUL GRAVIDEI　 /　REZUMAT MEDICAL</small>
+          <h1>{full(p)}</h1>
+          <p>
+            Data exportului {fmt(today())} · Născută la {fmt(p.birth)}
+          </p>
+          <h2>Sarcină și datare</h2>
+          {row("DPN estimată", fmt(due) + " · " + certainty(g))}
+          {row("VG la " + fmt(date), days)}
+          {g &&
+            row(
+              "Metodă și sursă",
+              [g.method, g.source, g.doctor, fmt(g.confirmed)]
+                .filter(Boolean)
+                .join(" · "),
+            )}
+          {g?.end && row("Rezultat", fmt(g.end) + " · " + g.result)}
+          <h2>Istoric și siguranță</h2>
+          <p>{history}</p>
+          {prior.map((x) => (
+            <p key={x.id}>
+              {x.year || fmt(x.end)} · {x.result} · {x.mode} {x.complications}
+            </p>
+          ))}
+          {row("Alergii", allergyText)}
+          {row("Medicație activă", active)}
+          {row("Antecedente marcate", marked(p))}
+          <h2>Consultații și plan</h2>
+          {visits.length ? (
+            visits.map(vcard)
+          ) : (
+            <p>Fără consultații înregistrate.</p>
+          )}
+          {apps
+            .filter((a) => a.status !== "Efectuată")
+            .map((a) => (
+              <p key={a.id}>
+                {fmt(a.date)} · {a.time} · {a.type} · {a.status} · VG{" "}
+                {ga(due, a.date)}
+              </p>
+            ))}
+        </article>
+      </div>
+    );
+  return (
+    <>
+      <button className="link" onClick={back}>
+        Paciente <ChevronRight size={14} /> Fișă medicală
+      </button>
+      <div className="pageTitle">
+        <div>
+          <h1>{full(p)}</h1>
+          <p>
+            {age(p.birth, date)} ani · Data nașterii {fmt(p.birth)}{" "}
+            {p.draft === "Da" ? " · Ciornă" : ""}
+          </p>
+        </div>
+        <button className="secondary" onClick={() => preview(true)}>
+          <FileDown size={16} />
+          Rezumat PDF
+        </button>
+      </div>
+      <div className="recordHero">
+        <div>
+          <small>SARCINA SELECTATĂ</small>
+          <h2>{g ? "VG " + days : "Fără sarcină selectată"}</h2>
+          <p>
+            DPN {fmt(due)} · {certainty(g)}
+          </p>
+        </div>
+        <div>
+          <small>URMĂTORUL CONTROL</small>
+          <h3>{next ? fmt(next.date) + " · " + next.time : "Neprogramat"}</h3>
+          <span>{history}</span>
+        </div>
+      </div>
+      <div className="safety">
+        {[
+          [ShieldPlus, "Alergii", allergyText],
+          [Pill, "Medicație activă", active],
+          [
+            ClipboardList,
+            "Antecedente marcate",
+            marked(p) || "Niciun antecedent marcat",
+          ],
+        ].map(([I, label, val]: any) => (
+          <div key={label}>
+            <I size={18} />
+            <span>
+              <b>{label}</b>
+              {val}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="tabs">
+        {["Sarcină", "Fișa pacientei", "Consultații"].map((x) => (
+          <button
+            className={x === tab ? "sel" : ""}
+            key={x}
+            onClick={() => setTab(x)}
+          >
+            {x}
+          </button>
+        ))}
+      </div>
+      {tab === "Fișa pacientei" ? (
+        <div className="panel details">
+          <header>
+            <h2>Date personale</h2>
+            <button className="link" onClick={() => act.patientForm(p)}>
+              <Pencil size={14} />
+              Editează
+            </button>
+          </header>
+          {row("Telefon", p.phone)}
+          {row("E-mail", p.email)}
+          <header>
+            <h2>Alergii</h2>
+            {add("Alergie", () => act.detail(p, "allergies"))}
+          </header>
+          <button
+            className="link"
+            onClick={() => act.profile(p, "Verificare alergii")}
+          >
+            {p.allergy} · verificat {fmt(p.checked)} <Pencil size={13} />
+          </button>
+          {all.map((x) => (
+            <button
+              className="lineBtn"
+              key={x.id}
+              onClick={() => act.detail(p, "allergies", x)}
+            >
+              {[x.name, x.reaction, x.severity, fmt(x.checked)].join(" · ")}
+              <Pencil size={14} />
+            </button>
+          ))}
+          <header>
+            <h2>Medicație și suplimente</h2>
+            {add("Medicație", () => act.detail(p, "medication"))}
+          </header>
+          <button
+            className="link"
+            onClick={() => act.profile(p, "Revizuire medicație")}
+          >
+            Ultima revizuire · {fmt(p.reviewed)} <Pencil size={13} />
+          </button>
+          {["Activă", "Oprită"].map((s) => (
+            <section key={s}>
+              <h4>{s}</h4>
+              {drugs
+                .filter((x) => x.status === s)
+                .map((x) => (
+                  <button
+                    className="lineBtn"
+                    key={x.id}
+                    onClick={() => act.detail(p, "medication", x)}
+                  >
+                    {[med(x), x.reason, fmt(x.start), fmt(x.stop)].join(" · ")}
+                    <Pencil size={14} />
+                  </button>
+                ))}
+            </section>
+          ))}
+          <header>
+            <h2>Antecedente</h2>
+            <button
+              className="link"
+              onClick={() => act.profile(p, "Antecedente")}
+            >
+              Editează
+            </button>
+          </header>
+          {[
+            ["Medicale", p.medical],
+            ["Chirurgicale", p.surgical],
+            ["Ginecologice", p.gyn],
+            ["Familiale", p.family],
+            ["Grupă și Rh", [p.blood, p.rh].filter(Boolean).join(" ")],
+          ].map(([k, v]) => row(k, v))}
+          <header>
+            <h2>Istoric obstetrical</h2>
+            {add("Antecedent", () => act.detail(p, "obstetric"))}
+          </header>
+          <p>{history}</p>
+          {ob.map((x) => (
+            <button
+              className="lineBtn"
+              key={x.id}
+              onClick={() => act.detail(p, "obstetric", x)}
+            >
+              {[
+                x.year,
+                x.result,
+                x.mode,
+                x.weeks,
+                x.children && x.children + " copii",
+                x.complications,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              <Pencil size={14} />
+            </button>
+          ))}
+          {pregnancies
+            .filter((x) => x.end)
+            .map((x) => (
+              <p key={x.id}>
+                {fmt(x.end)} · {x.result} · {x.mode}
+              </p>
+            ))}
+        </div>
+      ) : (
+        <>
+          <div className="toolbar">
+            <select
+              aria-label="Selectează sarcina"
+              value={g?.id || ""}
+              onChange={(e) => select(e.target.value)}
+            >
+              {!g && <option>Fără sarcină</option>}
+              {pregnancies.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.status} · DPN {fmt(dating(x))} · {x.id.slice(0, 6)}
+                </option>
+              ))}
+            </select>
+            {add("Adaugă sarcină", () => act.preg(p))}
+          </div>
+          {g && (
+            <>
+              {tab === "Sarcină" ? (
+                <div className="panel details">
+                  <header>
+                    <h2>
+                      <HeartPulse />
+                      Datarea sarcinii
+                    </h2>
+                    {g.status === "Activă" && (
+                      <button className="link" onClick={() => act.preg(p, g)}>
+                        Editează datarea
+                      </button>
+                    )}
+                  </header>
+                  <label className="inlineLabel">
+                    VG la data de{" "}
+                    <input
+                      type="date"
+                      value={date}
+                      onChange={(e) =>
+                        e.target.value && setDate(e.target.value)
+                      }
+                    />
+                    <b>{days}</b>
+                  </label>
+                  <p>
+                    {[
+                      g.method,
+                      g.source,
+                      g.doctor,
+                      g.confirmed && fmt(g.confirmed),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "Datare fără confirmare"}
+                  </p>
+                  {row("DUM", fmt(g.lmp) + " · " + (g.sure || "Necunoscută"))}
+                  {row(
+                    "Ecografie de datare",
+                    [g.scan && fmt(g.scan), g.scanGA]
+                      .filter(Boolean)
+                      .join(" · "),
+                  )}
+                  {row("FIV", g.ivf)}
+                  {row("Număr de feți", g.fetuses)}
+                  {g.revisions?.length > 0 && (
+                    <section>
+                      <h4>Istoricul DPN</h4>
+                      {g.revisions.map((rev: any, i: number) => (
+                        <p key={i}>
+                          {fmt(rev.date)} · {fmt(rev.old)} → {fmt(rev.next)} ·{" "}
+                          {rev.reason}
+                        </p>
+                      ))}
+                    </section>
+                  )}
+                  <header>
+                    <h2>
+                      <Activity />
+                      Linia timpului
+                    </h2>
+                  </header>
+                  <div className="trimesters">
+                    {["I", "II", "III"].map((x, i) => (
+                      <span
+                        className={
+                          days !== "—" &&
+                          (parseInt(days) < 14
+                            ? 0
+                            : parseInt(days) < 28
+                              ? 1
+                              : 2) === i
+                            ? "current"
+                            : ""
+                        }
+                        key={x}
+                      >
+                        Trimestrul {x}
+                      </span>
+                    ))}
+                  </div>
+                  <p>
+                    {g.end ? "La încheiere" : "Astăzi"} · VG{" "}
+                    {ga(due, g.end || today())} · {certainty(g)}
+                  </p>
+                  {[
+                    ...apps.filter((a) => a.status !== "Efectuată"),
+                    ...visits.map(
+                      (v) =>
+                        ({
+                          ...v,
+                          type: "Consultație",
+                          status: "Efectuată",
+                        }) as Row,
+                    ),
+                  ]
+                    .sort(byDate)
+                    .map((a) => (
+                      <p className="timeline" key={a.id}>
+                        {fmt(a.date)} · {a.type} · {a.status} · VG{" "}
+                        {a.status === "Efectuată" ? a.ga : ga(due, a.date)}
+                      </p>
+                    ))}
+                  <p>DPN estimată · {fmt(due)}</p>
+                  {g.end ? (
+                    <p>
+                      <Check size={16} /> {fmt(g.end)} · {g.result} · {g.mode}
+                    </p>
+                  ) : (
+                    <button
+                      className="secondary"
+                      onClick={() => act.closePreg(p, g)}
+                    >
+                      Încheie sarcina
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="panel details">
+                  <header>
+                    <h2>
+                      <CalendarDays />
+                      Consultații
+                    </h2>
+                    {g.status === "Activă" &&
+                      add("Consultație", () => act.consult(g, p))}
+                  </header>
+                  {visits.map(vcard)}
+                  {!visits.length && <p>Fără consultații înregistrate.</p>}
+                  <div className="charts">
+                    <Chart
+                      visits={visits}
+                      field="weight"
+                      title="Greutate maternă (kg)"
+                    />
+                    {g.fetuses === "1" && (
+                      <Chart
+                        visits={visits}
+                        field="fetal"
+                        title="Greutate fetală estimată (g)"
+                      />
+                    )}
+                  </div>
+                  <header>
+                    <h2>Programări</h2>
+                    {g.status === "Activă" &&
+                      add("Programare", () => act.appointment(g))}
+                  </header>
+                  {apps.map((a) => (
+                    <div className="entry" key={a.id}>
+                      <p>
+                        {fmt(a.date)} · {a.time} · {a.type} · {a.status} · VG{" "}
+                        {a.status === "Efectuată" ? a.ga : ga(due, a.date)}
+                      </p>
+                      {a.status !== "Efectuată" && (
+                        <>
+                          <button
+                            className="link"
+                            onClick={() => act.appointment(g, a)}
+                          >
+                            Modifică programarea
+                          </button>
+                          {a.status === "Programată" &&
+                            g.status === "Activă" && (
+                              <button
+                                className="link"
+                                onClick={() => act.consult(g, p, a)}
+                              >
+                                Înregistrează consultația
+                              </button>
+                            )}
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </>
+  );
+}
