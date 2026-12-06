@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import {
+  defaultCalendarColor,
+  pregnancyPeriod,
   shift,
   today,
   nice,
@@ -38,6 +40,14 @@ export function Calendar({
   const patient = (a: Row) => data.patients.find((p) => p.id === a.patient)!;
   const pregnancy = (a: Row) =>
     data.pregnancies.find((g) => g.id === a.pregnancy);
+  const currentDate = today();
+  const patientsById = new Map(data.patients.map(p => [p.id, p]));
+  const periods = data.pregnancies.flatMap(g => {
+    const p = patientsById.get(g.patient);
+    const period = pregnancyPeriod(g, currentDate);
+    return p && period ? [{ g, p, ...period }] : [];
+  });
+  const periodsOn = (day: string) => periods.filter(({ start, end }) => start <= day && day <= end);
   return (
     <>
       <div className="pageTitle">
@@ -108,6 +118,12 @@ export function Calendar({
                   onClick={() => select(d)}
                 >
                   <strong>{Number(d.slice(-2))}</strong>
+                  {periodsOn(d).map(({ g, p }) => (
+                    <span className="pregnancyMarker" key={g.id} title={full(p)}>
+                      <i style={{ backgroundColor: p.calendarColor || defaultCalendarColor }} />
+                      {full(p)}
+                    </span>
+                  ))}
                   {forDay(d).map((a) => (
                     <small key={a.id}>
                       {a.time} · {patient(a).first}
@@ -127,6 +143,16 @@ export function Calendar({
             {nice(selected, { weekday: "long", day: "numeric", month: "long" })}
           </h2>
         </header>
+        {periodsOn(selected).map(({ g, p, start, end }) => (
+          <div className="entry" key={g.id}>
+            <b className="pregnancyMarker">
+              <i style={{ backgroundColor: p.calendarColor || defaultCalendarColor }} />
+              {full(p)}
+            </b>
+            <p>Sarcină · {start} – {end}</p>
+            <button className="link" onClick={() => open(p.id, g.id)}>Deschide fișa</button>
+          </div>
+        ))}
         {forDay(selected).map((a) => (
           <div className="entry" key={a.id}>
             <b>

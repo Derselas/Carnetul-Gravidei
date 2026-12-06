@@ -1,3 +1,4 @@
+import { defaultCalendarColor } from "./model";
 import {
   today,
   dating,
@@ -40,7 +41,7 @@ export function actions(
     show({
       title: p ? "Editează pacienta" : "Adaugă pacientă",
       fields: demographics,
-      initial: p ?? { draft: "Da" },
+      initial: { calendarColor: defaultCalendarColor, ...(p ?? { draft: "Da" }) },
       reason: !!p,
       submit: async (v, r) => {
         if (!v.first.trim() || !v.last.trim())

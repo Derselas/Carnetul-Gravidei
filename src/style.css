@@ -1148,3 +1148,18 @@ dialog footer {
     font-size: 26pt;
   }
 }
+
+.pregnancyMarker {
+  display: flex;
+  gap: .35em;
+  align-items: center;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.day .pregnancyMarker { font-size: .72rem; }
+.pregnancyMarker i {
+  flex: 0 0 .75em;
+  height: .75em;
+  border-radius: 50%;
+  border: 1px solid #0003;
+}

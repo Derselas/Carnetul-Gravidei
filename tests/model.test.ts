@@ -47,3 +47,12 @@ test("consultația efectuată păstrează VG, programarea se recalculează", () 
   assert.equal(a.date, "2026-12-05");
   assert.equal(visitGA({ ...a, status: "Efectuată", ga: "24+3" }, g), "24+3");
 });
+
+test("Perioada în calendar urmărește datarea și încheierea reală", async () => {
+  const { pregnancyPeriod } = await import("../src/model.ts");
+  const g = { id: "g", lmp: "2026-01-01", status: "Activă" };
+  assert.deepEqual(pregnancyPeriod(g, "2026-03-01"), { start: g.lmp, end: "2026-10-08" });
+  assert.equal(pregnancyPeriod(g, "2026-10-10")?.end, "2026-10-10");
+  assert.deepEqual(pregnancyPeriod({ ...g, due: "2026-10-09", end: "2026-09-20", status: "Încheiată" }, "2026-10-10"), { start: "2026-01-02", end: "2026-09-20" });
+  assert.equal(pregnancyPeriod({ id: "g" }, "2026-03-01"), undefined);
+});

@@ -33,6 +33,14 @@ export const ga = (due: string, date: string) => {
 export function dating(p: Row | undefined) {
   return p?.due || (p?.lmp ? shift(p.lmp, 280) : "");
 }
+export const defaultCalendarColor = "#785988";
+export function pregnancyPeriod(g: Row, currentDate: string) {
+  const due = dating(g);
+  if (!due) return;
+  const start = shift(due, -280);
+  const end = g.end || (g.status === "Activă" && currentDate > due ? currentDate : due);
+  if (end >= start) return { start, end };
+}
 export function certainty(p: Row | undefined) {
   return p?.due ? "Confirmată" : p?.lmp ? "Provizorie" : "Datare necunoscută";
 }

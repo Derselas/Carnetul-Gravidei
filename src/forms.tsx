@@ -13,6 +13,7 @@ export const demographics: Field[] = [
   ["last", "Nume", "text!"],
   ["first", "Prenume", "text!"],
   ["birth", "Data nașterii", "date!"],
+  ["calendarColor", "Culoare în calendar", "color"],
   ["phone", "Telefon", "tel"],
   ["email", "E-mail", "email"],
   yes("draft", "Fișă în ciornă"),
