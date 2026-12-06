@@ -1221,3 +1221,6 @@ dialog footer {
   [data-shift=night] :is(nav button, .navLabel) { color: var(--muted); }
   [data-shift=night] :is(nav button, .icon, .secondary, .lineBtn, .person, .agendaItem):hover { background: #46384a; }
 }
+.calendarConnection { margin-top: 18px; }
+.calendarConnection p { margin: 10px 0; }
+.calendarConnection form { display: grid; gap: 10px; max-width: 24rem; margin-top: 14px; }

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  GoogleAuthProvider,
+  signInWithPopup,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -56,6 +58,7 @@ import {
 } from "./model";
 import { actions } from "./actions";
 import { Form, type FormSpec } from "./forms";
+import { CalendarConnection } from "./CalendarConnection";
 import { RecordView, byDate } from "./Record";
 import { Calendar } from "./Calendar";
 import { Brand, Botanical } from "./Brand";
@@ -171,6 +174,13 @@ function Login() {
               <ArrowRight size={17} />
             </button>
           </form>
+          {online && <button className="secondary" disabled={busy} onClick={async () => {
+            wait(true);
+            fail("");
+            try { await ready; await signInWithPopup(auth, new GoogleAuthProvider()); }
+            catch { fail("Conectarea cu Google a eșuat. Verifică dacă fereastra de conectare este permisă."); }
+            finally { wait(false); }
+          }}>Continuă cu Google</button>}
           {online && <button className="link" disabled={busy} onClick={() => {
             setRegister(!register);
             setPassword("");
@@ -615,6 +625,7 @@ function Clinic({ user }: { user: User }) {
               </div>
             </>
           )}
+          {online && loaded && !error && <CalendarConnection uid={user.uid} data={data} selected={page === "Fișă" ? g : undefined} />}
         </div>
       </main>
       {form && <Form spec={form} close={() => show(null)} />}
