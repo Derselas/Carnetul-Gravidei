@@ -178,7 +178,18 @@ function Login() {
             wait(true);
             fail("");
             try { await ready; await signInWithPopup(auth, new GoogleAuthProvider()); }
-            catch { fail("Conectarea cu Google a eșuat. Verifică dacă fereastra de conectare este permisă."); }
+            catch (error) {
+              const code = error instanceof Error && "code" in error ? String(error.code) : "";
+              const guidance: Record<string, string> = {
+                "auth/unauthorized-domain": "Adaugă derselas.github.io în Firebase → Authentication → Settings → Authorized domains.",
+                "auth/operation-not-allowed": "Activează Google în Firebase → Authentication → Sign-in method.",
+                "auth/popup-blocked": "Permite ferestrele pop-up pentru acest site sau deschide aplicația direct în browser.",
+                "auth/popup-closed-by-user": "Fereastra Google s-a închis înainte de confirmare. Reîncearcă într-o filă de browser.",
+                "auth/network-request-failed": "Verifică accesul browserului la Google și reîncearcă.",
+                "auth/account-exists-with-different-credential": "Intră cu metoda folosită la crearea contului.",
+              };
+              fail([guidance[code] || "Autentificarea cu Google a eșuat.", code].filter(Boolean).join(" · "));
+            }
             finally { wait(false); }
           }}>Continuă cu Google</button>}
           {online && <button className="link" disabled={busy} onClick={() => {
