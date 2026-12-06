@@ -184,6 +184,10 @@ function avatar(p: Row) {
   );
 }
 function Clinic({ user }: { user: User }) {
+  const [member, setMember] = useState({ name: "", role: "" });
+  const accountName = member.name || user.displayName || user.email || "Utilizator";
+  const initials = accountName.replace(/^Dr\.\s+/i, "").split(/\s+/).slice(0, 2)
+    .map((word) => word.charAt(0)).join("").toLocaleUpperCase("ro");
   const [data, setData] = useState<Data>(empty),
     [loaded, load] = useState(false),
     [error, fail] = useState(false),
@@ -205,6 +209,11 @@ function Clinic({ user }: { user: User }) {
           fail(true);
           return;
         }
+        const profile = s.data();
+        setMember({
+          name: typeof profile.name === "string" ? profile.name.trim() : "",
+          role: typeof profile.role === "string" ? profile.role.trim() : "",
+        });
         for (const k of entities)
           subs.push(
             onSnapshot(
@@ -316,10 +325,10 @@ function Clinic({ user }: { user: User }) {
           })}
         </nav>
         <div className="sideFoot">
-          <span className="doctorAvatar">EM</span>
+          <span className="doctorAvatar">{initials}</span>
           <div>
-            <b>Dr. Elena Marin</b>
-            <small>Medic ginecolog</small>
+            <b>{accountName}</b>
+            {member.role && <small>{member.role}</small>}
           </div>
           <button
             className="icon"
@@ -445,7 +454,7 @@ function Clinic({ user }: { user: User }) {
                     })}
                   </span>
                   <h2>
-                    Bun venit, <em>Dr. Marin</em>
+                    Bun venit, <em>{accountName}</em>
                   </h2>
                   <p>
                     {agenda.length
@@ -566,7 +575,7 @@ function App() {
   return user === undefined ? (
     <p>Se deschide cabinetul…</p>
   ) : user ? (
-    <Clinic user={user} />
+    <Clinic key={user.uid} user={user} />
   ) : (
     <Login />
   );
