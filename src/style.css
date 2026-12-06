@@ -319,7 +319,7 @@ button svg {
   padding: 45px 8%;
 }
 .loginForm {
-  width: min(100%, 370px);
+  width: min(100%, 400px);
 }
 .loginIcon {
   display: grid;
@@ -330,10 +330,15 @@ button svg {
   border: 1px solid #e0d4e4;
   border-radius: 13px;
   color: var(--plum);
-  margin-bottom: 25px;
+  flex-shrink: 0;
+}
+.loginHeading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 .loginForm h1 {
-  font-size: 47px;
+  font-size: clamp(32px, 3.4vw, 46px);
 }
 .loginForm > p {
   color: var(--muted);
@@ -373,6 +378,15 @@ button svg {
   margin-top: 5px;
   justify-content: space-between;
 }
+.loginAlternatives { display: grid; gap: 12px; margin-top: 12px; }
+.loginDivider { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+.loginDivider::before, .loginDivider::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+.loginForm .loginSubmit, .googleLogin { min-height: 46px; }
+.googleLogin { justify-content: center; }
+.loginSwitch { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+.loginForm .error { overflow-wrap: anywhere; }
+.inputIcon:focus-within { outline: 2px solid var(--plum); outline-offset: 2px; }
+.inputIcon input:focus-visible { outline: none; }
 .demoHint {
   margin-top: 28px;
   padding-top: 20px;
@@ -990,17 +1004,17 @@ dialog footer {
     grid-template-columns: 1fr;
   }
   .loginArt {
-    height: 210px;
+    height: 144px;
     padding: 25px;
     display: block;
   }
   .loginArt .brand {
-    margin-top: 48px;
+    margin-top: 17px;
   }
   .cover {
-    width: 143px;
+    width: clamp(82px, 22vw, 120px);
     position: absolute;
-    right: 12%;
+    right: 7%;
     top: -22px;
     margin: 30px 0;
   }

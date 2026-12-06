@@ -98,15 +98,11 @@ function Login() {
       </div>
       <section className="loginContent">
         <div className="loginForm">
-          <span className="loginIcon">
-            <LockKeyhole />
-          </span>
-          <div className="eyebrow">ACCES MEDIC</div>
+          <header className="loginHeading">
+            <span className="loginIcon" aria-hidden="true"><LockKeyhole /></span>
           <h1>{register ? "Creează cont" : "Autentificare"}</h1>
-          <p>
-            Intră în cabinetul tău pentru a accesa fișele pacientelor și
-            calendarul consultațiilor.
-          </p>
+          </header>
+          <p>{register ? "Creează un cont pentru fișele pacientelor și calendarul tău." : "Intră în cabinetul tău pentru a accesa fișele pacientelor și calendarul consultațiilor."}</p>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -174,7 +170,9 @@ function Login() {
               <ArrowRight size={17} />
             </button>
           </form>
-          {online && <button className="secondary" disabled={busy} onClick={async () => {
+          {online && <div className="loginAlternatives">
+            <div className="loginDivider">sau</div>
+            <button type="button" className="secondary googleLogin" disabled={busy} onClick={async () => {
             wait(true);
             fail("");
             try { await ready; await signInWithPopup(auth, new GoogleAuthProvider()); }
@@ -191,12 +189,16 @@ function Login() {
               fail([guidance[code] || "Autentificarea cu Google a eșuat.", code].filter(Boolean).join(" · "));
             }
             finally { wait(false); }
-          }}>Continuă cu Google</button>}
-          {online && <button className="link" disabled={busy} onClick={() => {
+          }}>Continuă cu Google</button>
+            <div className="loginSwitch">
+              <span>{register ? "Ai deja un cont?" : "Nu ai cont?"}</span>
+              <button type="button" className="link" disabled={busy} onClick={() => {
             setRegister(!register);
             setPassword("");
             fail("");
-          }}>{register ? "Am deja cont · Autentificare" : "Creează utilizator nou"}</button>}
+          }}>{register ? "Autentifică-te" : "Creează cont"}</button>
+            </div>
+          </div>}
           {!online && <div className="demoHint">
             <ShieldCheck size={19} />
             <span>
