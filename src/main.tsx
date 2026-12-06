@@ -9,6 +9,9 @@ import {
 } from "firebase/auth";
 import { onSnapshot, doc, getDoc, setDoc } from "firebase/firestore";
 import {
+  Settings,
+  Sun,
+  Moon,
   LayoutDashboard,
   CalendarDays,
   UsersRound,
@@ -197,6 +200,16 @@ function avatar(p: Row) {
   );
 }
 function Clinic({ user }: { user: User }) {
+  const shiftKey = "carnet-shift-" + user.uid;
+  const [night, setNight] = useState(() => {
+    try { return localStorage.getItem(shiftKey) === "night"; }
+    catch { return false; }
+  });
+  function chooseShift(value: boolean) {
+    setNight(value);
+    try { localStorage.setItem(shiftKey, value ? "night" : "day"); }
+    catch { /* The theme still works for the current session. */ }
+  }
   const [member, setMember] = useState({ name: "", last: "", first: "", role: "" });
   const accountName = [member.last, member.first].filter(Boolean).join(" ") || member.name || user.displayName || user.email || "Utilizator";
   const initials = accountName.replace(/^Dr\.\s+/i, "").split(/\s+/).slice(0, 2)
@@ -251,6 +264,7 @@ function Clinic({ user }: { user: User }) {
   function editProfile() {
     show({
       title: "Editează profilul",
+      profile: true,
       fields: [
         ["last", "Nume", "text!"],
         ["first", "Prenume", "text!"],
@@ -334,7 +348,7 @@ function Clinic({ user }: { user: User }) {
     </header>
   );
   return (
-    <div className="shell">
+    <div className="shell" data-shift={night ? "night" : "day"}>
       <aside className={menu ? "open" : ""}>
         <Brand />
         <div className="navLabel">CABINET</div>
@@ -355,13 +369,19 @@ function Clinic({ user }: { user: User }) {
             );
           })}
         </nav>
+        <div className="shiftControl" role="group" aria-label="Tema cabinetului">
+          <button aria-pressed={!night} onClick={() => chooseShift(false)}><Sun size={15} />Day shift</button>
+          <button aria-pressed={night} onClick={() => chooseShift(true)}><Moon size={15} />Night shift</button>
+        </div>
         <div className="sideFoot">
           <span className="doctorAvatar">{initials}</span>
           <div>
             <b>{accountName}</b>
             {member.role && <small>{member.role}</small>}
-            <button className="link" disabled={!loaded} onClick={editProfile}>Editează profilul</button>
           </div>
+          <button className="icon profileGear" aria-label="Editează profilul" title="Editează profilul" disabled={!loaded} onClick={editProfile}>
+            <Settings size={18} />
+          </button>
           <button
             className="icon"
             aria-label="Deconectare"

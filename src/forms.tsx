@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { X, Check, ClipboardPenLine } from "lucide-react";
+import { X, Check, Settings, ClipboardPenLine } from "lucide-react";
 import { today, type Row } from "./model";
 export type Field = [string, string, string?, string[]?];
 export const choices = (k: string, l: string, ...o: string[]): Field => [
@@ -94,6 +94,7 @@ export type FormSpec = {
   title: string;
   fields: Field[];
   initial?: Record<string, any>;
+  profile?: boolean;
   reason?: boolean;
   render?: (v: Row) => React.ReactNode;
   submit: (v: Row, reason: string) => Promise<void>;
@@ -115,7 +116,7 @@ export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
     dialog.current?.showModal();
   }, []);
   return (
-    <dialog
+    <dialog className={spec.profile ? "profileDialog" : undefined}
       ref={dialog}
       onCancel={(e) => {
         e.preventDefault();
@@ -143,7 +144,7 @@ export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
       >
         <header className="dialogHead">
           <span className="iconTile">
-            <ClipboardPenLine />
+            {spec.profile ? <Settings /> : <ClipboardPenLine />}
           </span>
           <h2>{spec.title}</h2>
           <button
