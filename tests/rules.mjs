@@ -45,6 +45,12 @@ try {
   });
   const account = await createUserWithEmailAndPassword(auth, email, password);
   createdUid = account.user.uid;
+  const profile = { last: "Test", first: "Ana", role: "Asistent" };
+  const profileDoc = doc(db, "clinics", "user-" + createdUid, "members", createdUid);
+  await setDoc(profileDoc, profile);
+  await setDoc(profileDoc, { ...profile, first: "Maria" });
+  assert.equal((await getDoc(profileDoc)).get("first"), "Maria");
+  await assert.rejects(setDoc(doc(db, "clinics/user-medic-demo/members/medic-demo"), profile), { code: "permission-denied" });
   const personalPatients = collection(db, "clinics", "user-" + createdUid, "patients");
   assert.ok((await getDocs(personalPatients)).empty);
   assert.equal((await getDoc(doc(db, "clinics", "cabinet", "members", createdUid))).exists(), false);
@@ -70,7 +76,10 @@ try {
     "Acces anonim și între cabinete refuzat. Acces medic confirmat. Scrieri fără audit refuzate.",
   );
 } finally {
-  if (createdUid) await adminAuth().deleteUser(createdUid);
+  if (createdUid) {
+    await adminStore().doc("clinics/user-" + createdUid + "/members/" + createdUid).delete();
+    await adminAuth().deleteUser(createdUid);
+  }
   await terminate(db);
   await deleteApp(app);
 }

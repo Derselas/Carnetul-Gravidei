@@ -7,7 +7,7 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import { onSnapshot, doc, getDoc } from "firebase/firestore";
+import { onSnapshot, doc, getDoc, setDoc } from "firebase/firestore";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -197,8 +197,8 @@ function avatar(p: Row) {
   );
 }
 function Clinic({ user }: { user: User }) {
-  const [member, setMember] = useState({ name: "", role: "" });
-  const accountName = member.name || user.displayName || user.email || "Utilizator";
+  const [member, setMember] = useState({ name: "", last: "", first: "", role: "" });
+  const accountName = [member.last, member.first].filter(Boolean).join(" ") || member.name || user.displayName || user.email || "Utilizator";
   const initials = accountName.replace(/^Dr\.\s+/i, "").split(/\s+/).slice(0, 2)
     .map((word) => word.charAt(0)).join("").toLocaleUpperCase("ro");
   const [data, setData] = useState<Data>(empty),
@@ -215,11 +215,14 @@ function Clinic({ user }: { user: User }) {
     let alive = true;
     const subs: (() => void)[] = [];
     const seen = new Set<string>();
-    getDoc(online ? doc(db, "clinics", "cabinet", "members", user.uid) : doc(group("members"), user.uid))
+    getDoc(doc(group("members"), user.uid))
+      .then(s => online && !s.exists() ? getDoc(doc(db, "clinics", "cabinet", "members", user.uid)) : s)
       .then((s) => {
         if (!alive) return;
         const profile = s.data() ?? {};
         setMember({
+          first: typeof profile.first === "string" ? profile.first : "",
+          last: typeof profile.last === "string" ? profile.last : "",
           name: typeof profile.name === "string" ? profile.name.trim() : "",
           role: typeof profile.role === "string" ? profile.role.trim() : "",
         });
@@ -245,6 +248,25 @@ function Clinic({ user }: { user: User }) {
       subs.forEach((u) => u());
     };
   }, [user]);
+  function editProfile() {
+    show({
+      title: "Editează profilul",
+      fields: [
+        ["last", "Nume", "text!"],
+        ["first", "Prenume", "text!"],
+        ["role", "Funcție", "text!"],
+      ],
+      initial: member,
+      submit: async (v) => {
+        const profile = { last: v.last.trim(), first: v.first.trim(), role: v.role.trim() };
+        if (Object.values(profile).some(value => !value || value.length > 120))
+          throw Error("Completează fiecare câmp cu cel mult 120 de caractere.");
+        await setDoc(doc(group("members"), user.uid), profile);
+        setMember({ ...profile, name: "" });
+      },
+    });
+    toggle(false);
+  }
   function nav(v: string) {
     setPage(v);
     toggle(false);
@@ -338,6 +360,7 @@ function Clinic({ user }: { user: User }) {
           <div>
             <b>{accountName}</b>
             {member.role && <small>{member.role}</small>}
+            <button className="link" disabled={!loaded} onClick={editProfile}>Editează profilul</button>
           </div>
           <button
             className="icon"

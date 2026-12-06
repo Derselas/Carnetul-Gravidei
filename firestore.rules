@@ -9,7 +9,14 @@ service cloud.firestore {
   }
   match /clinics/{c} {
    allow get: if owner(c);
-   match /members/{uid} { allow get: if owner(c) && uid == request.auth.uid; }
+   match /members/{uid} {
+    function validText(value) { return value is string && value.size() > 0 && value.size() <= 120; }
+    allow get: if owner(c) && uid == request.auth.uid;
+    allow create, update: if owner(c) && uid == request.auth.uid
+      && request.resource.data.keys().hasOnly(['last', 'first', 'role'])
+      && validText(request.resource.data.last) && validText(request.resource.data.first)
+      && validText(request.resource.data.role);
+   }
    function clinical(k) { return k in ['patients','pregnancies','obstetric','allergies','medication','visits','appointments']; }
    function linked(k,id) {
     let n=request.resource.data;
