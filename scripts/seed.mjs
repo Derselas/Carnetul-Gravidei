@@ -7,7 +7,7 @@ process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8180";
 initializeApp({ projectId: "demo-carnet" });
 const auth = getAuth(),
   db = getFirestore(),
-  clinic = db.doc("clinics/cabinet");
+  clinic = db.doc("clinics/user-medic-demo");
 const uid = "medic-demo";
 try {
   await auth.getUser(uid);

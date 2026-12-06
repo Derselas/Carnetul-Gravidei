@@ -29,7 +29,11 @@ if (!online) connectAuthEmulator(auth, window.location.origin, { disableWarnings
 export const ready = setPersistence(auth, inMemoryPersistence);
 export const db = getFirestore(app);
 if (!online) connectFirestoreEmulator(db, "127.0.0.1", 8180);
-export const group = (k: string) => collection(db, "clinics", "cabinet", k);
+export function group(k: string) {
+  const user = auth.currentUser;
+  if (!user) throw Error("Autentifică-te pentru a deschide cabinetul.");
+  return collection(db, "clinics", "user-" + user.uid, k);
+}
 export type Change = { k: Entity; old?: Row; value: Row };
 export const id = () => crypto.randomUUID();
 export async function save(

@@ -1,12 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
-  function member(c) {
-   return request.auth != null && exists(/databases/$(database)/documents/clinics/$(c)/members/$(request.auth.uid));
+  function owner(c) {
+   return request.auth != null && c == 'user-' + request.auth.uid;
+  }
+  match /clinics/cabinet/members/{uid} {
+   allow get: if request.auth != null && request.auth.uid == uid;
   }
   match /clinics/{c} {
-   allow get: if member(c);
-   match /members/{uid} { allow get: if member(c) && uid == request.auth.uid; }
+   allow get: if owner(c);
+   match /members/{uid} { allow get: if owner(c) && uid == request.auth.uid; }
    function clinical(k) { return k in ['patients','pregnancies','obstetric','allergies','medication','visits','appointments']; }
    function linked(k,id) {
     let n=request.resource.data;
@@ -26,12 +29,12 @@ service cloud.firestore {
       && a.before==old && a.after==n && n.version==(old==null ? 1 : old.version+1);
    }
    match /{k}/{id} {
-    allow read: if member(c) && (clinical(k) || k=='audit');
-    allow create: if member(c) && clinical(k) && linked(k,id) && audited(k,id,null);
-    allow update: if member(c) && clinical(k) && linked(k,id) && editable(k) && audited(k,id,resource.data);
+    allow read: if owner(c) && (clinical(k) || k=='audit');
+    allow create: if owner(c) && clinical(k) && linked(k,id) && audited(k,id,null);
+    allow update: if owner(c) && clinical(k) && linked(k,id) && editable(k) && audited(k,id,resource.data);
    }
    match /audit/{id} {
-    allow create: if member(c) && request.resource.data.actor==request.auth.uid
+    allow create: if owner(c) && request.resource.data.actor==request.auth.uid
      && request.resource.data.at==request.time && request.resource.data.reason is string
      && request.resource.data.reason.size()>0 && clinical(request.resource.data.entity)
      && getAfter(/databases/$(database)/documents/clinics/$(c)/$(request.resource.data.entity)/$(request.resource.data.target)).data.auditId==id;

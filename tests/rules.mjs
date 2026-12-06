@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { initializeApp, deleteApp } from "firebase/app";
 import {
   getAuth,
+  createUserWithEmailAndPassword,
   connectAuthEmulator,
   signInWithEmailAndPassword,
 } from "firebase/auth";
@@ -10,6 +11,8 @@ import {
   connectFirestoreEmulator,
   doc,
   getDoc,
+  getDocs,
+  collection,
   setDoc,
   terminate,
 } from "firebase/firestore";
@@ -23,11 +26,9 @@ initAdmin({ projectId: "demo-carnet" });
 const foreign = randomUUID(),
   email = foreign + "@cabinet.test",
   password = randomUUID();
-const foreignMember = adminStore().doc(
-  "clinics/test-external/members/" + foreign,
-);
+let createdUid;
 const sample = (
-  await adminStore().collection("clinics/cabinet/patients").limit(1).get()
+  await adminStore().collection("clinics/user-medic-demo/patients").limit(1).get()
 ).docs[0];
 assert.ok(sample, "Rulează npm run seed înainte de teste.");
 const app = initializeApp({
@@ -42,9 +43,13 @@ try {
   await assert.rejects(getDoc(doc(db, sample.ref.path)), {
     code: "permission-denied",
   });
-  await adminAuth().createUser({ uid: foreign, email, password });
-  await foreignMember.set({ role: "medic" });
-  await signInWithEmailAndPassword(auth, email, password);
+  const account = await createUserWithEmailAndPassword(auth, email, password);
+  createdUid = account.user.uid;
+  const personalPatients = collection(db, "clinics", "user-" + createdUid, "patients");
+  assert.ok((await getDocs(personalPatients)).empty);
+  assert.equal((await getDoc(doc(db, "clinics", "cabinet", "members", createdUid))).exists(), false);
+  await assert.rejects(getDocs(collection(db, "clinics/cabinet/patients")), { code: "permission-denied" });
+  await assert.rejects(setDoc(doc(db, sample.ref.path), { version: 2 }), { code: "permission-denied" });
   await assert.rejects(getDoc(doc(db, sample.ref.path)), {
     code: "permission-denied",
   });
@@ -58,15 +63,14 @@ try {
     code: "permission-denied",
   });
   await assert.rejects(
-    setDoc(doc(db, "clinics/cabinet/audit/test"), { reason: "fals" }),
+    setDoc(doc(db, "clinics/user-medic-demo/audit/test"), { reason: "fals" }),
     { code: "permission-denied" },
   );
   console.log(
     "Acces anonim și între cabinete refuzat. Acces medic confirmat. Scrieri fără audit refuzate.",
   );
 } finally {
-  await foreignMember.delete();
-  await adminAuth().deleteUser(foreign);
+  if (createdUid) await adminAuth().deleteUser(createdUid);
   await terminate(db);
   await deleteApp(app);
 }

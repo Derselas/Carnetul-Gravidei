@@ -9,7 +9,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8180";
 initializeApp({ projectId: "demo-carnet" });
-const clinic = getFirestore().doc("clinics/cabinet"),
+const clinic = getFirestore().doc("clinics/user-medic-demo"),
   tag = "Test" + randomUUID().slice(0, 8),
   temp = await mkdtemp(join(tmpdir(), "carnet-"));
 const browser = await chromium.launch({

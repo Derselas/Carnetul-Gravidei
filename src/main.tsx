@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut,
@@ -35,7 +36,7 @@ import "@fontsource/dm-sans/500.css";
 import "@fontsource/dm-sans/600.css";
 import "@fontsource/dm-sans/700.css";
 import "./style.css";
-import { auth, ready, group, online } from "./store";
+import { auth, ready, group, online, db } from "./store";
 import {
   age,
   dating,
@@ -58,6 +59,7 @@ import { Brand, Botanical } from "./Brand";
 function Login() {
   const [email, setEmail] = useState(online ? "" : "medic@cabinet.test"),
     [password, setPassword] = useState(""),
+    [register, setRegister] = useState(false),
     [visible, see] = useState(false),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
@@ -94,7 +96,7 @@ function Login() {
             <LockKeyhole />
           </span>
           <div className="eyebrow">ACCES MEDIC</div>
-          <h1>Autentificare</h1>
+          <h1>{register ? "Creează cont" : "Autentificare"}</h1>
           <p>
             Intră în cabinetul tău pentru a accesa fișele pacientelor și
             calendarul consultațiilor.
@@ -106,9 +108,14 @@ function Login() {
               fail("");
               try {
                 await ready;
-                await signInWithEmailAndPassword(auth, email, password);
-              } catch {
-                fail(
+                if (register) await createUserWithEmailAndPassword(auth, email.trim(), password);
+                else await signInWithEmailAndPassword(auth, email.trim(), password);
+              } catch (err) {
+                if (register) {
+                  const code = (err as { code?: string }).code;
+                  fail(code === "auth/email-already-in-use" ? "Există deja un cont cu această adresă. Autentifică-te." :
+                    code === "auth/weak-password" || code === "auth/password-does-not-meet-requirements" ? "Alege o parolă mai puternică." : "Crearea contului a eșuat. Verifică datele și conexiunea.");
+                } else fail(
                   online ? "Autentificarea a eșuat. Verifică adresa de e-mail și parola." : "Autentificarea a eșuat. Verifică datele de acces și emulatoarele locale.",
                 );
               } finally {
@@ -134,7 +141,8 @@ function Login() {
               <div className="inputIcon">
                 <LockKeyhole />
                 <input
-                  autoComplete="current-password"
+                  autoComplete={register ? "new-password" : "current-password"}
+                  minLength={register ? 6 : undefined}
                   type={visible ? "text" : "password"}
                   placeholder="Introdu parola"
                   required
@@ -156,10 +164,15 @@ function Login() {
               </p>
             )}
             <button disabled={busy} className="primary loginSubmit">
-              {busy ? "Se verifică…" : "Intră în cabinet"}
+              {busy ? "Se verifică…" : register ? "Creează cont" : "Intră în cabinet"}
               <ArrowRight size={17} />
             </button>
           </form>
+          {online && <button className="link" disabled={busy} onClick={() => {
+            setRegister(!register);
+            setPassword("");
+            fail("");
+          }}>{register ? "Am deja cont · Autentificare" : "Creează utilizator nou"}</button>}
           {!online && <div className="demoHint">
             <ShieldCheck size={19} />
             <span>
@@ -202,14 +215,10 @@ function Clinic({ user }: { user: User }) {
     let alive = true;
     const subs: (() => void)[] = [];
     const seen = new Set<string>();
-    getDoc(doc(group("members"), user.uid))
+    getDoc(online ? doc(db, "clinics", "cabinet", "members", user.uid) : doc(group("members"), user.uid))
       .then((s) => {
         if (!alive) return;
-        if (!s.exists()) {
-          fail(true);
-          return;
-        }
-        const profile = s.data();
+        const profile = s.data() ?? {};
         setMember({
           name: typeof profile.name === "string" ? profile.name.trim() : "",
           role: typeof profile.role === "string" ? profile.role.trim() : "",
