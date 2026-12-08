@@ -154,12 +154,12 @@ export function Calendar({
             </b>
             <p>
               {t(a.type)}{t(" · ")}{t(a.status)}{t(" · VG ")}{visitGA(a, pregnancy(a))}{t(" ·")}{" "}
-              {a.certainty ||
+              {t(a.certainty ||
                 (pregnancy(a)?.due
                   ? "Confirmată"
                   : pregnancy(a)?.lmp
                     ? "Provizorie"
-                    : "Datare necunoscută")}
+                    : "Datare necunoscută"))}
             </p>
             <button
               className="link"

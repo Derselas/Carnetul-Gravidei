@@ -140,7 +140,7 @@ export function RecordView({
     </button>
   );
   const allergyText = [
-    p.allergy || "Neverificat",
+    t(p.allergy || "Neverificat"),
     ...(p.allergy === "Alergii documentate"
       ? all.map((x) =>
           [x.name, x.reaction, x.severity].filter(Boolean).join(" · "),
@@ -153,15 +153,15 @@ export function RecordView({
       .map(med)
       .join(" / ") ||
     (p.reviewed
-      ? "Niciun tratament activ consemnat"
-      : "Medicație neverificată");
+      ? t("Niciun tratament activ consemnat")
+      : t("Medicație neverificată"));
   const vcard = (v: Row) => (
     <article className="entry" key={v.id}>
       <b>
-        {fmt(v.date)}{t(" · VG ")}{v.ga}{t(" (")}{v.certainty}{t(")")}</b>
+        {fmt(v.date)}{t(" · VG ")}{v.ga}{t(" (")}{t(v.certainty || "")}{t(")")}</b>
       <small>
         {age(p.birth, v.date)}{t(" ani la consultație · DPN consemnată ")}{fmt(v.due)}
-        {due !== v.due ? " · VG recalculată " + ga(due, v.date) : ""}
+        {due !== v.due ? t(" · VG recalculată ") + ga(due, v.date) : ""}
       </small>
       {[
         ["Observații", v.notes],
@@ -215,12 +215,12 @@ export function RecordView({
                 .filter(Boolean)
                 .join(" · "),
             )}
-          {g?.end && row("Rezultat", fmt(g.end) + " · " + g.result)}
+          {g?.end && row("Rezultat", fmt(g.end) + " · " + t(g.result || ""))}
           <h2>{t("Istoric și siguranță")}</h2>
           <p>{history}</p>
           {prior.map((x) => (
             <p key={x.id}>
-              {x.year || fmt(x.end)}{t(" · ")}{x.result}{t(" · ")}{x.mode} {x.complications}
+              {x.year || fmt(x.end)}{t(" · ")}{t(x.result || "")}{t(" · ")}{t(x.mode || "")} {x.complications}
             </p>
           ))}
           {row("Alergii", allergyText)}
@@ -251,7 +251,7 @@ export function RecordView({
           <h1>{full(p)}</h1>
           <p>
             {age(p.birth, date)}{t(" ani · Data nașterii ")}{fmt(p.birth)}{" "}
-            {p.draft === "Da" ? " · Ciornă" : ""}
+            {p.draft === "Da" ? t(" · Ciornă") : ""}
           </p>
         </div>
         <button className="secondary" onClick={() => preview(true)}>
@@ -260,13 +260,13 @@ export function RecordView({
       <div className="recordHero">
         <div>
           <small>{t("SARCINA SELECTATĂ")}</small>
-          <h2>{g ? "VG " + days : "Fără sarcină selectată"}</h2>
+          <h2>{g ? t("VG ") + days : t("Fără sarcină selectată")}</h2>
           <p>{t("DPN ")}{fmt(due)}{t(" · ")}{t(certainty(g))}
           </p>
         </div>
         <div>
           <small>{t("URMĂTORUL CONTROL")}</small>
-          <h3>{next ? fmt(next.date) + " · " + next.time : "Neprogramat"}</h3>
+          <h3>{next ? fmt(next.date) + " · " + next.time : t("Neprogramat")}</h3>
           <span>{history}</span>
         </div>
       </div>
@@ -277,7 +277,7 @@ export function RecordView({
           [
             ClipboardList,
             "Antecedente marcate",
-            marked(p) || "Niciun antecedent marcat",
+            marked(p) || t("Niciun antecedent marcat"),
           ],
         ].map(([I, label, val]: any) => (
           <div key={t(label)}>
@@ -325,7 +325,7 @@ export function RecordView({
               key={x.id}
               onClick={() => act.detail(p, "allergies", x)}
             >
-              {[x.name, x.reaction, x.severity, fmt(x.checked)].join(" · ")}
+              {[x.name, x.reaction, t(x.severity || ""), fmt(x.checked)].join(" · ")}
               <Pencil size={14} />
             </button>
           ))}
@@ -382,8 +382,8 @@ export function RecordView({
             >
               {[
                 x.year,
-                x.result,
-                x.mode,
+                t(x.result || ""),
+                t(x.mode || ""),
                 x.weeks,
                 x.children && x.children + " copii",
                 x.complications,
@@ -397,7 +397,7 @@ export function RecordView({
             .filter((x) => x.end)
             .map((x) => (
               <button className="lineBtn" key={x.id} onClick={() => { select(x.id); setTab("Sarcină"); }}>
-                {fmt(x.end)}{t(" · ")}{x.result}{t(" · ")}{x.mode}{t(" · Deschide sarcina încheiată")}</button>
+                {fmt(x.end)}{t(" · ")}{t(x.result || "")}{t(" · ")}{t(x.mode || "")}{t(" · Deschide sarcina încheiată")}</button>
             ))}
         </div>
       ) : (
@@ -447,9 +447,9 @@ export function RecordView({
                       g.confirmed && fmt(g.confirmed),
                     ]
                       .filter(Boolean)
-                      .join(" · ") || "Datare fără confirmare"}
+                      .join(" · ") || t("Datare fără confirmare")}
                   </p>
-                  {row("DUM", fmt(g.lmp) + " · " + (g.sure || "Necunoscută"))}
+                  {row("DUM", fmt(g.lmp) + " · " + t(g.sure || "Necunoscută"))}
                   {row(
                     "Ecografie de datare",
                     [g.scan && fmt(g.scan), g.scanGA]
@@ -522,7 +522,7 @@ export function RecordView({
                   <p>{t("DPN estimată · ")}{fmt(due)}</p>
                   {g.end ? (
                     <p>
-                      <Check size={16} /> {fmt(g.end)}{t(" · ")}{g.result}{t(" · ")}{g.mode}
+                      <Check size={16} /> {fmt(g.end)}{t(" · ")}{t(g.result || "")}{t(" · ")}{t(g.mode || "")}
                     </p>
                   ) : (
                     <button

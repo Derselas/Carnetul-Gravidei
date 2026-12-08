@@ -1,3 +1,4 @@
+import { t, currentLocale } from "./i18n.ts";
 export type Row = { id: string; version?: number; [key: string]: any };
 export const entities = [
   "patients",
@@ -56,7 +57,7 @@ export const nice = (
   s: string,
   opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" },
 ) =>
-  new Intl.DateTimeFormat("ro-RO", { ...opts, timeZone: "UTC" }).format(
+  new Intl.DateTimeFormat(currentLocale(), { ...opts, timeZone: "UTC" }).format(
     new Date(s + "T12:00:00Z"),
   );
 export const full = (p: Row) => p.first + " " + p.last;
@@ -75,22 +76,22 @@ export function historySummary(
     losses = rows.filter((r) => r.result === "Pierdere de sarcină");
   return (
     [
-      current && complete ? "Sarcina nr. " + (rows.length + 1) : "",
+      current && complete ? t("Sarcina nr. ") + (rows.length + 1) : "",
       births.length
         ? births.length +
           " " +
-          (births.length === 1 ? "naștere anterioară" : "nașteri anterioare") +
-          (births.every((r) => r.mode === "Cezariană") ? " prin cezariană" : "")
+          (births.length === 1 ? t("naștere anterioară") : t("nașteri anterioare")) +
+          (births.every((r) => r.mode === "Cezariană") ? t(" prin cezariană") : "")
         : "",
       losses.length
         ? losses.length +
           " " +
-          (losses.length === 1 ? "pierdere de sarcină" : "pierderi de sarcină")
+          (losses.length === 1 ? t("pierdere de sarcină") : t("pierderi de sarcină"))
         : "",
-      !complete ? "Istoric incomplet" : "",
+      !complete ? t("Istoric incomplet") : "",
     ]
       .filter(Boolean)
-      .join(" · ") || "Fără sarcini anterioare consemnate"
+      .join(" · ") || t("Fără sarcini anterioare consemnate")
   );
 }
 export function visitGA(v: Row, p: Row | undefined) {

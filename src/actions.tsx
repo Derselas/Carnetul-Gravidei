@@ -82,7 +82,7 @@ export function actions(
               )
               .map((a) => (
                 <p key={a.id}>
-                  {fmt(a.date)}{t(" · ")}{a.time}{t(" · VG ")}{ga(dating(v), a.date)}{t(" (")}{certainty(v)}{t(")")}</p>
+                  {fmt(a.date)}{t(" · ")}{a.time}{t(" · VG ")}{ga(dating(v), a.date)}{t(" (")}{t(certainty(v))}{t(")")}</p>
               ))}
         </div>
       ),
@@ -311,7 +311,7 @@ export function actions(
       initial: { date: a?.date ?? today() },
       render: (v) => (
         <div className="formNote">{t("Vârsta pacientei · ")}{age(p.birth, v.date)}{t(" ani　 VG ·")}{" "}
-          {ga(dating(g), v.date)}{t(" (")}{certainty(g)}{t(")")}</div>
+          {ga(dating(g), v.date)}{t(" (")}{t(certainty(g))}{t(")")}</div>
       ),
       submit: async (v, r) => {
         if (v.date > today() || (a && v.date !== a.date))

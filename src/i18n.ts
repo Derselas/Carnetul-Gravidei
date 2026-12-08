@@ -7,6 +7,7 @@ export function setLanguage(value: string) {
   document.documentElement.lang = language;
   listeners.forEach(fn => fn());
 }
+export const currentLocale = () => language === "en" ? "en-GB" : language === "hu" ? "hu-HU" : "ro-RO";
 export function useLanguage() {
   return useSyncExternalStore(fn => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => language);
 }
@@ -256,6 +257,116 @@ Scrie STERGE pentru confirmare.|Type STERGE to confirm.|Megerősítéshez írd b
 Creează un cont pentru fișele pacientelor și calendarul tău.|Create an account for your patient records and calendar.|Hozz létre fiókot a páciensek adatlapjaihoz és a naptáradhoz.
 Intră în cabinetul tău pentru a accesa fișele pacientelor și calendarul consultațiilor.|Sign in to access your patient records and appointments.|Jelentkezz be a páciensadatlapok és a vizitnaptár eléréséhez.
 
+Permisiunea Google Calendar lipsește.|Google Calendar permission is missing.|Hiányzik a Google Naptár engedélye.
+Sincronizarea a eșuat.|Sync failed.|A szinkronizálás sikertelen.
+Calendar actualizat în Google.|Calendar updated in Google.|A Google Naptár frissült.
+Google Calendar conectat.|Google Calendar connected.|Google Naptár csatlakoztatva.
+Conectarea la Google a eșuat.|Google connection failed.|Sikertelen csatlakozás a Google-hoz.
+Se sincronizează…|Syncing…|Szinkronizálás…
+Niciun tratament activ consemnat|No active treatment recorded|Nincs rögzített aktív kezelés
+Medicație neverificată|Medication not reviewed|Gyógyszerelés nincs ellenőrizve
+ani la consultație · DPN consemnată|years at visit · recorded due date|év a vizitkor · rögzített szülési idő
+· VG recalculată|· Recalculated GA|· Újraszámított terhességi kor
+TA (mmHg)|BP (mmHg)|Vérnyomás (mmHg)
+Următoarea vizită|Next visit|Következő vizit
+Exportul a eșuat. Verifică disponibilitatea fontului local.|Export failed. Check the local font is available.|Az exportálás sikertelen. Ellenőrizd a helyi betűkészlet elérhetőségét.
+DPN estimată|Estimated due date|Szülés várható ideje
+VG la|GA on|Terhességi kor ekkor
+Metodă și sursă|Method and source|Módszer és forrás
+Medicație activă|Active medication|Aktív gyógyszerelés
+Antecedente marcate|Highlighted history|Kiemelt előzmények
+· Ciornă|· Draft|· Vázlat
+Fără sarcină selectată|No pregnancy selected|Nincs kiválasztott terhesség
+Niciun antecedent marcat|No history highlighted|Nincs kiemelt előzmény
+Fișa pacientei|Patient record|Páciens adatlapja
+Verificare alergii|Review allergies|Allergiák ellenőrzése
+Revizuire medicație|Review medication|Gyógyszerelés áttekintése
+Grupă și Rh|Blood group and Rh|Vércsoport és Rh
+Completează numele și prenumele.|Enter the last and first name.|Add meg a vezetéknevet és a keresztnevet.
+Estimare preliminară din DUM ·|Preliminary LMP estimate ·|Előzetes becslés az utolsó menstruáció alapján ·
+Pentru confirmarea DPN completează metoda, sursa, medicul și data confirmării.|To confirm the due date, enter the method, source, clinician and confirmation date.|A szülési idő megerősítéséhez add meg a módszert, a forrást, az orvost és a megerősítés dátumát.
+Ultima verificare|Last check|Utolsó ellenőrzés
+Adaugă|Add|Hozzáadás
+Adaugă allergies|Add allergy|Allergia hozzáadása
+Editează allergies|Edit allergy|Allergia szerkesztése
+Adaugă alergie|Add allergy|Allergia hozzáadása
+Editează alergie|Edit allergy|Allergia szerkesztése
+Adaugă medicație|Add medication|Gyógyszer hozzáadása
+Editează medicație|Edit medication|Gyógyszer szerkesztése
+Adaugă antecedent obstetrical|Add obstetric history|Szülészeti előzmény hozzáadása
+Editează antecedent obstetrical|Edit obstetric history|Szülészeti előzmény szerkesztése
+Data opririi precedă data începerii.|The stop date precedes the start date.|A befejezés dátuma megelőzi a kezdés dátumát.
+Ultima revizuire|Last review|Utolsó áttekintés
+Starea alergiilor|Allergy status|Allergiás állapot
+Data verificării|Review date|Ellenőrzés dátuma
+Adaugă mai întâi substanța documentată.|First add the documented substance.|Először add meg a dokumentált anyagot.
+Selectează rezultatul sarcinii.|Select the pregnancy outcome.|Válaszd ki a terhesség kimenetelét.
+Completează data reală a încheierii.|Enter the actual end date.|Add meg a tényleges befejezési dátumot.
+Pacientă și sarcină|Patient and pregnancy|Páciens és terhesség
+Data vizitei|Visit date|Vizit dátuma
+Ora (București)|Time (Bucharest)|Időpont (Bukarest)
+Tipul vizitei|Visit type|Vizit típusa
+De reprogramat|To reschedule|Új időpont szükséges
+Adaugă mai întâi o sarcină activă.|First add an active pregnancy.|Először adj hozzá egy aktív terhességet.
+Vârsta pacientei ·|Patient age ·|Páciens életkora ·
+ani VG ·|years GA ·|év Terhességi kor ·
+Consultația trebuie să aibă loc până astăzi, la data programată. Pentru mutare, modifică programarea.|The visit must be on or before today, on the scheduled date. Edit the appointment to reschedule.|A vizit dátuma legkésőbb ma lehet, az előjegyzett napon. Átütemezéshez módosítsd az időpontot.
+Verifică data și ora vizitei următoare.|Check the next visit date and time.|Ellenőrizd a következő vizit dátumát és időpontját.
+Greutatea fetală estimată trebuie să fie un număr pozitiv, în grame.|Estimated fetal weight must be a positive number in grams.|A becsült magzati súlynak pozitív számnak kell lennie, grammban.
+Salvarea a eșuat. Verifică sesiunea și conexiunea locală.|Save failed. Check your session and connection.|A mentés sikertelen. Ellenőrizd a munkamenetet és a kapcsolatot.
+Sesiunea Google a expirat. Reconectează Google Calendar.|The Google session expired. Reconnect Google Calendar.|A Google-munkamenet lejárt. Csatlakoztasd újra a Google Naptárt.
+Google a refuzat cererea. Verifică permisiunile Calendar, activarea API și limita de utilizare.|Google denied the request. Check Calendar permissions, API activation and usage limits.|A Google elutasította a kérést. Ellenőrizd a Naptár engedélyeit, az API aktiválását és a használati korlátokat.
+Există deja un cont cu această adresă. Autentifică-te.|An account with this address already exists. Sign in.|Ezzel a címmel már létezik fiók. Jelentkezz be.
+Alege o parolă mai puternică.|Choose a stronger password.|Válassz erősebb jelszót.
+Crearea contului a eșuat. Verifică datele și conexiunea.|Account creation failed. Check your details and connection.|A fiók létrehozása sikertelen. Ellenőrizd az adatokat és a kapcsolatot.
+Autentificarea a eșuat. Verifică adresa de e-mail și parola.|Sign-in failed. Check your email and password.|Sikertelen bejelentkezés. Ellenőrizd az e-mail-címet és a jelszót.
+Autentificarea a eșuat. Verifică datele de acces și emulatoarele locale.|Sign-in failed. Check your credentials and local emulators.|Sikertelen bejelentkezés. Ellenőrizd a bejelentkezési adatokat és a helyi emulátorokat.
+Afișează sau ascunde parola|Show or hide password|Jelszó megjelenítése vagy elrejtése
+Adaugă derselas.github.io în Firebase → Authentication → Settings → Authorized domains.|Add derselas.github.io in Firebase → Authentication → Settings → Authorized domains.|Add hozzá a derselas.github.io domaint itt: Firebase → Authentication → Settings → Authorized domains.
+Activează Google în Firebase → Authentication → Sign-in method.|Enable Google in Firebase → Authentication → Sign-in method.|Engedélyezd a Google-t itt: Firebase → Authentication → Sign-in method.
+Permite ferestrele pop-up pentru acest site sau deschide aplicația direct în browser.|Allow pop-ups for this site or open the app directly in a browser.|Engedélyezd az előugró ablakokat, vagy nyisd meg az alkalmazást közvetlenül a böngészőben.
+Fereastra Google s-a închis înainte de confirmare. Reîncearcă într-o filă de browser.|The Google window closed before confirmation. Try again in a browser tab.|A Google ablaka a megerősítés előtt bezárult. Próbáld újra egy böngészőlapon.
+Verifică accesul browserului la Google și reîncearcă.|Check browser access to Google and try again.|Ellenőrizd a böngésző Google-hozzáférését, és próbáld újra.
+Intră cu metoda folosită la crearea contului.|Sign in using the method used to create your account.|A fiók létrehozásakor használt módszerrel jelentkezz be.
+Autentificarea cu Google a eșuat.|Google sign-in failed.|Sikertelen Google-bejelentkezés.
+Cont fictiv · Parola de test se găsește în README.|Fictional account · Test password is in the README.|Fiktív fiók · A tesztjelszó a README-ben található.
+Completează fiecare câmp cu cel mult 120 de caractere.|Complete each field using at most 120 characters.|Minden mezőt legfeljebb 120 karakterrel tölts ki.
+Tema cabinetului|Practice theme|Rendelő témája
+Day shift|Day shift|Nappali mód
+Night shift|Night shift|Éjszakai mód
+Filtrează fișele|Filter records|Adatlapok szűrése
+Ciornă|Draft|Vázlat
+Incomplete|Incomplete|Hiányos
+Astăzi ai|Today you have|Ma
+programări în calendarul cabinetului.|appointments in your practice calendar.|időpontod van a rendelő naptárában.
+Astăzi nu ai programări în calendarul cabinetului.|You have no appointments today.|Ma nincs időpontod a rendelő naptárában.
+Sarcini active|Active pregnancies|Aktív terhességek
+Programări astăzi|Appointments today|Mai időpontok
+Fișe incomplete|Incomplete records|Hiányos adatlapok
+Paciente recente|Recent patients|Legutóbbi páciensek
+Sarcina nr.|Pregnancy no.|Terhesség száma
+naștere anterioară|previous birth|korábbi szülés
+nașteri anterioare|previous births|korábbi szülés
+prin cezariană|by caesarean|császármetszéssel
+pierdere de sarcină|pregnancy loss|terhesség elvesztése
+pierderi de sarcină|pregnancy losses|terhesség elvesztése
+Istoric incomplet|Incomplete history|Hiányos előzmények
+Fără sarcini anterioare consemnate|No previous pregnancies recorded|Nincs rögzített korábbi terhesség
+Verifică datele calendaristice ale sarcinii.|Check the pregnancy dates.|Ellenőrizd a terhesség dátumait.
+DUM nu poate fi în viitor.|LMP cannot be in the future.|Az utolsó menstruáció dátuma nem lehet a jövőben.
+Data reală a încheierii nu poate fi în viitor.|The actual end date cannot be in the future.|A tényleges befejezés dátuma nem lehet a jövőben.
+Data confirmării nu poate fi în viitor.|The confirmation date cannot be in the future.|A megerősítés dátuma nem lehet a jövőben.
+Intervalul dintre DUM și DPN este nevalid. Verifică datarea.|The interval between LMP and the due date is invalid. Check dating.|Érvénytelen az utolsó menstruáció és a várható szülési idő közötti időszak. Ellenőrizd a kormeghatározást.
+Datarea plasează începutul sarcinii după data de referință. Verifică DPN.|Dating places the pregnancy start after the reference date. Check the due date.|A terhesség kezdete a viszonyítási dátum utánra esik. Ellenőrizd a várható szülési időt.
+Durata depășește 42 săptămâni și 6 zile. Verifică datarea și data reală a încheierii.|Duration exceeds 42 weeks and 6 days. Check dating and the actual end date.|Az időtartam meghaladja a 42 hetet és 6 napot. Ellenőrizd a kormeghatározást és a tényleges befejezési dátumot.
+Autentifică-te pentru a deschide cabinetul.|Sign in to open your practice.|A rendelő megnyitásához jelentkezz be.
+Modificarea necesită autentificare și motiv.|This change requires authentication and a reason.|A módosításhoz bejelentkezés és indoklás szükséges.
+Fișa s-a modificat. Redeschide formularul.|The record has changed. Reopen the form.|Az adatlap módosult. Nyisd meg újra az űrlapot.
+CARNETUL GRAVIDEI / REZUMAT MEDICAL|PREGNANCY RECORD / MEDICAL SUMMARY|TERHESSÉGI ADATLAP / ORVOSI ÖSSZEFOGLALÓ
+Laborator|Laboratory|Labor
+Plan|Plan|Terv
+
+Neprogramat|Not scheduled|Nincs előjegyezve
 `;
 for (const line of entries.trim().split("\n")) {
   const [ro, en, hu] = line.split("|");

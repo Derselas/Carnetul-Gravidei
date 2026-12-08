@@ -155,7 +155,7 @@ function Login() {
             </label>
             {error && (
               <p className="error" role="alert">
-                {error}
+                {t(error)}
               </p>
             )}
             <button disabled={busy} className="primary loginSubmit">
@@ -179,7 +179,7 @@ function Login() {
                 "auth/network-request-failed": "Verifică accesul browserului la Google și reîncearcă.",
                 "auth/account-exists-with-different-credential": "Intră cu metoda folosită la crearea contului.",
               };
-              fail([guidance[code] || "Autentificarea cu Google a eșuat.", code].filter(Boolean).join(" · "));
+              fail([t(guidance[code] || "Autentificarea cu Google a eșuat."), code].filter(Boolean).join(" · "));
             }
             finally { wait(false); }
           }}>{t("Continuă cu Google")}</button>
@@ -475,7 +475,7 @@ function Clinic({ user }: { user: User }) {
                     onChange={(e) => setFilter(e.target.value)}
                   >
                     {["Toate", "Active", "Încheiate", "Incomplete"].map((x) => (
-                      <option key={x}>{t(x)}</option>
+                      <option key={x} value={x}>{t(x)}</option>
                     ))}
                   </select>
                 </div>
@@ -490,7 +490,7 @@ function Clinic({ user }: { user: User }) {
                       <b>{full(p)}</b>
                       <small>
                         {age(p.birth, date)}{t(" ani ·")}{" "}
-                        {p.draft === "Da" ? "Ciornă" : "Fișă medicală"}
+                        {t(p.draft === "Da" ? "Ciornă" : "Fișă medicală")}
                       </small>
                     </span>
                     <ChevronRight size={16} />
@@ -526,10 +526,10 @@ function Clinic({ user }: { user: User }) {
                   </h2>
                   <p>
                     {agenda.length
-                      ? "Astăzi ai " +
+                      ? t("Astăzi ai ") +
                         agenda.length +
-                        " programări în calendarul cabinetului."
-                      : "Astăzi nu ai programări în calendarul cabinetului."}
+                        t(" programări în calendarul cabinetului.")
+                      : t("Astăzi nu ai programări în calendarul cabinetului.")}
                   </p>
                 </div>
                 <Botanical />
@@ -588,13 +588,13 @@ function Clinic({ user }: { user: User }) {
                         <span>
                           <b>{full(pat)}</b>
                           <small>
-                            {a.type}{t(" · VG ")}{visitGA(a, g)}
+                            {t(a.type)}{t(" · VG ")}{visitGA(a, g)}
                             {certainty(g) !== "Confirmată"
-                              ? " · " + certainty(g)
+                              ? " · " + t(certainty(g))
                               : ""}
                           </small>
                         </span>
-                        <span className="badge">{a.status}</span>
+                        <span className="badge">{t(a.status)}</span>
                       </button>
                     );
                   })}

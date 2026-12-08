@@ -94,7 +94,7 @@ export function CalendarConnection({ uid, data, selected }: { uid: string; data:
   return <section className="panel details calendarConnection">
     <h2>{t("Google Calendar")}</h2>
     <p>{t("Trimite aliasul, culoarea și reperele săptămânale într-un calendar separat pentru această sarcină.")}</p>
-    <button className="secondary" disabled={busy} onClick={connect}>{session ? "Reconectează Google Calendar" : "Conectează Google Calendar"}</button>
+    <button className="secondary" disabled={busy} onClick={connect}>{t(session ? "Reconectează Google Calendar" : "Conectează Google Calendar")}</button>
     {session && <form onSubmit={async e => {
       e.preventDefault();
       if (!marker || !alias.trim() || !selected) return;
@@ -111,6 +111,6 @@ export function CalendarConnection({ uid, data, selected }: { uid: string; data:
       <button className="primary" disabled={busy || !marker || !dating(selected) || !alias.trim()}>{t("Sincronizează această sarcină")}</button>
       {!dating(selected) && <small>{t("Completează mai întâi datarea sarcinii.")}</small>}
     </form>}
-    <p role="status">{message}</p>
+    <p role="status">{t(message)}</p>
   </section>;
 }
