@@ -237,7 +237,7 @@ function Clinic({ user }: { user: User }) {
   const accountName = [member.last, member.first].filter(Boolean).join(" ") || member.name || user.displayName || user.email || "Utilizator";
   const initials = accountName.replace(/^Dr\.\s+/i, "").split(/\s+/).slice(0, 2)
     .map((word) => word.charAt(0)).join("").toLocaleUpperCase("ro");
-  const [data, setData] = useState<Data>(empty),
+  const [rawData, setData] = useState<Data>(empty),
     [loaded, load] = useState(false),
     [error, fail] = useState(false),
     [page, setPage] = useState("Panou general"),
@@ -284,6 +284,13 @@ function Clinic({ user }: { user: User }) {
       subs.forEach((u) => u());
     };
   }, [user]);
+  const deletedPregnancies = new Set(rawData.pregnancies.filter(g => g.deleted).map(g => g.id));
+  const data: Data = {
+    ...rawData,
+    pregnancies: rawData.pregnancies.filter(g => !g.deleted),
+    visits: rawData.visits.filter(v => !deletedPregnancies.has(v.pregnancy)),
+    appointments: rawData.appointments.filter(a => !deletedPregnancies.has(a.pregnancy)),
+  };
   function editProfile() {
     show({
       title: "Editează profilul",

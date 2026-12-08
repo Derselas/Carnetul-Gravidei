@@ -201,6 +201,13 @@ try {
     await page.getByLabel("Selectează sarcina").locator("option").count(),
     2,
   );
+  await click("Șterge sarcina");
+  await fill("Scrie ȘTERGE pentru confirmare *", "ȘTERGE");
+  await fill("Motivul modificării *", "Test ștergere sarcină");
+  await submit();
+  const testPatient = (await clinic.collection("patients").where("last", "==", tag).get()).docs[0];
+  const deleted = await clinic.collection("pregnancies").where("patient", "==", testPatient.id).get();
+  assert.ok(deleted.docs.some(d => d.get("deleted") === true));
   await click("Calendar");
   await click("Lună");
   await click("Săptămână");

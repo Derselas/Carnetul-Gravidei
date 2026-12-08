@@ -24,7 +24,9 @@ service cloud.firestore {
       && (!(k in ['visits','appointments']) || get(/databases/$(database)/documents/clinics/$(c)/pregnancies/$(n.pregnancy)).data.patient==n.patient);
    }
    function editable(k) {
-    return k!='visits' && (k!='pregnancies' || resource.data.status=='Activă')
+    return k!='visits' && (k!='pregnancies' || resource.data.status=='Activă'
+      || (request.resource.data.deleted == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted','deletedAt','version','auditId'])))
       && (k!='appointments' || resource.data.status!='Efectuată')
       && (k=='patients' || resource.data.patient==request.resource.data.patient)
       && (k!='appointments' || resource.data.pregnancy==request.resource.data.pregnancy);

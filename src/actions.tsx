@@ -227,6 +227,19 @@ export function actions(
       },
     });
   }
+  function deletePreg(p: Row, g: Row) {
+    show({
+      title: "Șterge sarcina",
+      fields: [["confirmation", "Scrie ȘTERGE pentru confirmare", "text!"]],
+      reason: true,
+      render: () => <p className="formNote">Sarcina, consultațiile și programările ei vor fi ascunse din aplicație. Documentele și jurnalul se păstrează pentru recuperare.</p>,
+      submit: async (v, reason) => {
+        if (v.confirmation.trim() !== "ȘTERGE") throw Error("Scrie ȘTERGE pentru confirmare.");
+        await save([write("pregnancies", { ...g, deleted: true, deletedAt: today() }, g)], reason);
+        open(p.id);
+      },
+    });
+  }
   function appointment(g?: Row, a?: Row) {
     const options = data.pregnancies.filter(
       (x) => x.status === "Activă" || x.id === a?.pregnancy,
@@ -291,7 +304,7 @@ export function actions(
   function consult(g: Row, p: Row, a?: Row) {
     const fields: Field[] = [
       ["date", "Data consultației", "date!"],
-      ...visitFields.filter((f) => f[0] !== "fetal" || g.fetuses === "1"),
+      ...visitFields.filter((f) => f[0] !== "fetal" || !g.fetuses || g.fetuses === "1"),
     ];
     show({
       title: "Înregistrează consultația",
@@ -314,6 +327,8 @@ export function actions(
           (v.next && v.next < v.date)
         )
           throw Error("Verifică data și ora vizitei următoare.");
+        if (v.fetal && (!Number.isFinite(Number(v.fetal)) || Number(v.fetal) <= 0))
+          throw Error("Greutatea fetală estimată trebuie să fie un număr pozitiv, în grame.");
         const snapshot = {
           date: v.date,
           pregnancy: g.id,
@@ -362,6 +377,7 @@ export function actions(
     detail,
     profile,
     closePreg,
+    deletePreg,
     appointment,
     consult,
   };

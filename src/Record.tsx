@@ -434,6 +434,7 @@ export function RecordView({
               ))}
             </select>
             {add("Adaugă sarcină", () => act.preg(p))}
+            {g && <button className="link" onClick={() => act.deletePreg(p, g)}>Șterge sarcina</button>}
           </div>
           {g && (
             <>
@@ -494,7 +495,7 @@ export function RecordView({
                   <header>
                     <h2>
                       <Activity />
-                      Linia timpului
+                      Evoluția sarcinii
                     </h2>
                   </header>
                   <div className="trimesters">
@@ -520,6 +521,10 @@ export function RecordView({
                     {g.end ? "La încheiere" : "Astăzi"} · VG{" "}
                     {ga(due, g.end || today())} · {certainty(g)}
                   </p>
+                  <div className="charts">
+                    {(!g.fetuses || g.fetuses === "1") && <Chart visits={visits} field="fetal" title="Greutate fetală estimată (g)" />}
+                    <Chart visits={visits} field="weight" title="Greutate maternă (kg)" />
+                  </div>
                   {[
                     ...apps.filter((a) => a.status !== "Efectuată"),
                     ...visits.map(
@@ -536,6 +541,8 @@ export function RecordView({
                       <p className="timeline" key={a.id}>
                         {fmt(a.date)} · {a.type} · {a.status} · VG{" "}
                         {a.status === "Efectuată" ? a.ga : ga(due, a.date)}
+                        {a.fetal && <> · Greutate fetală estimată {a.fetal} g</>}
+                        {a.notes && <> · {a.notes}</>}
                       </p>
                     ))}
                   <p>DPN estimată · {fmt(due)}</p>
@@ -570,7 +577,7 @@ export function RecordView({
                       field="weight"
                       title="Greutate maternă (kg)"
                     />
-                    {g.fetuses === "1" && (
+                    {(!g.fetuses || g.fetuses === "1") && (
                       <Chart
                         visits={visits}
                         field="fetal"
@@ -588,6 +595,8 @@ export function RecordView({
                       <p>
                         {fmt(a.date)} · {a.time} · {a.type} · {a.status} · VG{" "}
                         {a.status === "Efectuată" ? a.ga : ga(due, a.date)}
+                        {a.fetal && <> · Greutate fetală estimată {a.fetal} g</>}
+                        {a.notes && <> · {a.notes}</>}
                       </p>
                       {a.status !== "Efectuată" && (
                         <>
