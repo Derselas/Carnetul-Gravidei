@@ -1238,3 +1238,11 @@ dialog footer {
 .calendarConnection { margin-top: 18px; }
 .calendarConnection p { margin: 10px 0; }
 .calendarConnection form { display: grid; gap: 10px; max-width: 24rem; margin-top: 14px; }
+
+.careTools { margin-top: 20px; }
+.careTools header { flex-wrap: wrap; gap: 12px; margin: 16px 0 10px; }
+.careTools form, .templateTools { display: grid; gap: 12px; margin: 16px 0; max-width: 600px; }
+.careTools label { display: grid; gap: 6px; margin: 10px 0; }
+.careTools select { max-width: 100%; }
+.careTools code { overflow-wrap: anywhere; }
+.templateTools { padding: 14px; border: 1px solid var(--line); border-radius: 8px; }

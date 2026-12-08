@@ -1,3 +1,6 @@
+import { CareTools } from "./CareTools";
+import { SharePatient, SharedInbox } from "./Sharing";
+import { RecoveryBin } from "./RecoveryBin";
 import { t, setLanguage, useLanguage } from "./i18n";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -236,6 +239,7 @@ function Clinic({ user }: { user: User }) {
     .map((word) => word.charAt(0)).join("").toLocaleUpperCase("ro");
   const [rawData, setData] = useState<Data>(empty),
     [loaded, load] = useState(false),
+    [careAvailable, setCareAvailable] = useState(true),
     [error, fail] = useState(false),
     [form, show] = useState<FormSpec | null>(null),
     [filter, setFilter] = useState("Toate"),
@@ -292,7 +296,13 @@ function Clinic({ user }: { user: User }) {
                 seen.add(k);
                 if (seen.size === entities.length) load(true);
               },
-              () => fail(true),
+              error => {
+                if ((k === "checklist" || k === "documents") && error.code === "permission-denied") {
+                  setCareAvailable(false);
+                  seen.add(k);
+                  if (seen.size === entities.length) load(true);
+                } else fail(true);
+              },
             ),
           );
       })
@@ -313,6 +323,7 @@ function Clinic({ user }: { user: User }) {
     show({
       title: "Editează profilul",
       profile: true,
+      render: () => <p>{t("UID-ul tău")}: <code>{user.uid}</code></p>,
       fields: [
         ["last", "Nume", "text!"],
         ["first", "Prenume", "text!"],
@@ -650,6 +661,15 @@ function Clinic({ user }: { user: User }) {
               </div>
             </>
           )}
+          {loaded && !error && !careAvailable && <p role="status">{t("Pentru funcțiile noi, publică regulile Firestore actualizate.")}</p>}
+          {loaded && !error && careAvailable && page === "Fișă" && p && <>
+            <CareTools patient={p} pregnancy={g} data={data} show={show} />
+            <SharePatient patient={p} />
+          </>}
+          {loaded && !error && page === "Paciente" && <>
+            <RecoveryBin data={rawData} show={show} />
+            <SharedInbox />
+          </>}
         </div>
       </main>
       {form && <Form spec={form} close={() => show(null)} />}

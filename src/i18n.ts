@@ -387,6 +387,78 @@ Valorile glicemiei trebuie să fie numere pozitive.|Glucose values must be posit
 Selectează unitatea valorilor glicemiei.|Select the glucose unit.|Válaszd ki a vércukor mértékegységét.
 Data morfologiei nu poate fi în viitor.|The scan date cannot be in the future.|A vizsgálat dátuma nem lehet a jövőben.
 Introdu tensiunea în format sistolică/diastolică, de exemplu 120/80.|Enter blood pressure as systolic/diastolic, e.g. 120/80.|Add meg a vérnyomást szisztolés/diasztolés formában, pl. 120/80.
+Checklist prenatal|Prenatal checklist|Várandósgondozási ellenőrzőlista
+Configurează investigațiile și perioadele urmărite la prima prezentare.|Configure investigations and time windows at the first visit.|Az első viziten állítsd be a vizsgálatokat és az időszakokat.
+Adaugă investigație|Add investigation|Vizsgálat hozzáadása
+Editează investigația|Edit investigation|Vizsgálat szerkesztése
+Investigație|Investigation|Vizsgálat
+De la săptămâna|From week|Ettől a héttől
+Până la săptămâna|Through week|Eddig a hétig
+Data planificată|Planned date|Tervezett dátum
+Data efectuării|Completion date|Elvégzés dátuma
+săptămâni|weeks|hét
+Neefectuată|Pending|Még nem történt meg
+Editează / marchează efectuarea|Edit / mark completed|Szerkesztés / elvégzés jelölése
+Plan de naștere|Birth plan|Szülési terv
+Maternitate|Maternity hospital|Szülészeti intézmény
+Preferințele pacientei|Patient preferences|Páciens kívánságai
+Aspecte discutate cu echipa medicală|Topics discussed with the care team|Az ellátó csapattal megbeszélt szempontok
+Data discuției|Discussion date|Megbeszélés dátuma
+Dosar de documente|Document folder|Dokumentumtár
+Asociază documentul|Associate document with|Dokumentum hozzárendelése
+Sarcina selectată|Selected pregnancy|Kiválasztott terhesség
+Încarcă PDF sau imagine (maximum 15 MB)|Upload PDF or image (maximum 15 MB)|PDF vagy kép feltöltése (legfeljebb 15 MB)
+Document încărcat.|Document uploaded.|Dokumentum feltöltve.
+Acces acordat unui coleg|Colleague access|Hozzáférés kollégának
+Introdu identificatorul UID al colegului, dreptul de acces și expirarea. Colegul găsește UID-ul în profilul său.|Enter your colleague's UID, access level and expiry. Their UID is shown in their profile.|Add meg a kolléga UID-azonosítóját, a jogosultságot és a lejáratot. Az UID a profiljában látható.
+UID coleg|Colleague UID|Kolléga UID-azonosítója
+Drept de acces|Access level|Hozzáférési szint
+Doar citire|Read only|Csak olvasás
+Citire și completare|Read and contribute|Olvasás és kiegészítés
+Acces până la (ora locală)|Access until (local time)|Hozzáférés eddig (helyi idő)
+Acordă acces|Grant access|Hozzáférés engedélyezése
+Revocă accesul|Revoke access|Hozzáférés visszavonása
+Activ|Active|Aktív
+Revocat|Revoked|Visszavonva
+Acces acordat.|Access granted.|Hozzáférés engedélyezve.
+Acces revocat.|Access revoked.|Hozzáférés visszavonva.
+Fișe primite de la colegi|Records shared by colleagues|Kollégák által megosztott adatlapok
+UID-ul tău|Your UID|Saját UID-azonosítód
+Selectează fișa partajată|Select shared record|Megosztott adatlap kiválasztása
+Coș de recuperare|Recovery bin|Visszaállítási tár
+Recuperează sarcina|Restore pregnancy|Terhesség visszaállítása
+Șablon personal|Personal template|Személyes sablon
+Fără șablon|No template|Nincs sablon
+Numele șablonului|Template name|Sablon neve
+Salvează conținutul ca șablon nou|Save content as new template|Tartalom mentése új sablonként
+Șterge șablonul|Delete template|Sablon törlése
+Șablon salvat.|Template saved.|Sablon mentve.
+Șablon șters.|Template deleted.|Sablon törölve.
+Circumferință craniană (mm)|Head circumference (mm)|Fejkörfogat (mm)
+Circumferință abdominală (mm)|Abdominal circumference (mm)|Haskörfogat (mm)
+Lungimea femurului (mm)|Femur length (mm)|Combcsont hossza (mm)
+Identificator făt (pentru sarcini multiple)|Fetus identifier (multiple pregnancy)|Magzat azonosítója (többes terhesség)
+Completează denumirea investigației.|Enter the investigation name.|Add meg a vizsgálat nevét.
+Verifică intervalul de săptămâni (0–42).|Check the week range (0–42).|Ellenőrizd a hetek tartományát (0–42).
+Data efectuării nu poate fi în viitor.|The completion date cannot be in the future.|Az elvégzés dátuma nem lehet a jövőben.
+Data discuției nu poate fi în viitor.|The discussion date cannot be in the future.|A megbeszélés dátuma nem lehet a jövőben.
+Măsurătorile biometrice trebuie să fie pozitive, în milimetri.|Biometric measurements must be positive, in millimetres.|A biometriai adatoknak pozitívnak kell lenniük, milliméterben.
+Introdu un UID valid al altui utilizator.|Enter another user's valid UID.|Add meg egy másik felhasználó érvényes UID-azonosítóját.
+Alege o expirare în viitor.|Choose a future expiry.|Válassz jövőbeli lejáratot.
+Șabloanele nu pot fi încărcate. Verifică regulile Firestore.|Templates could not be loaded. Check Firestore rules.|A sablonok nem tölthetők be. Ellenőrizd a Firestore-szabályokat.
+Salvarea șablonului a eșuat.|Template saving failed.|A sablon mentése sikertelen.
+Ștergerea șablonului a eșuat.|Template deletion failed.|A sablon törlése sikertelen.
+Lista partajărilor nu poate fi încărcată. Verifică regulile Firestore.|Sharing list could not be loaded. Check Firestore rules.|A megosztások nem tölthetők be. Ellenőrizd a Firestore-szabályokat.
+Partajarea a eșuat. Verifică regulile Firestore.|Sharing failed. Check Firestore rules.|A megosztás sikertelen. Ellenőrizd a Firestore-szabályokat.
+Revocarea a eșuat. Reîncearcă.|Revocation failed. Try again.|A visszavonás sikertelen. Próbáld újra.
+Alege un PDF sau o imagine JPG, PNG, WebP de maximum 15 MB.|Choose a PDF, JPG, PNG or WebP file up to 15 MB.|Válassz legfeljebb 15 MB-os PDF-, JPG-, PNG- vagy WebP-fájlt.
+Conținutul fișierului nu corespunde tipului declarat.|File content does not match the declared type.|A fájl tartalma nem felel meg a megadott típusnak.
+Selectează sarcina.|Select a pregnancy.|Válassz terhességet.
+Selectează o consultație validă.|Select a valid visit.|Válassz érvényes vizitet.
+Încărcarea a eșuat. Verifică activarea Firebase Storage, bucketul și regulile.|Upload failed. Check Firebase Storage activation, bucket and rules.|Sikertelen feltöltés. Ellenőrizd a Firebase Storage aktiválását, a tárhelyet és a szabályokat.
+Descărcarea a eșuat. Verifică accesul, regulile Storage și configurația CORS.|Download failed. Check access, Storage rules and CORS configuration.|Sikertelen letöltés. Ellenőrizd a hozzáférést, a Storage-szabályokat és a CORS-beállításokat.
+
+Pentru funcțiile noi, publică regulile Firestore actualizate.|Publish the updated Firestore rules to enable the new features.|Az új funkciókhoz tedd közzé a frissített Firestore-szabályokat.
 `;
 for (const line of entries.trim().split("\n")) {
   const [ro, en, hu] = line.split("|");

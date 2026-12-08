@@ -1,0 +1,22 @@
+rules_version = '2';
+service firebase.storage {
+ match /b/{bucket}/o {
+  function owner(c) { return request.auth != null && c == 'user-' + request.auth.uid; }
+  function shared(c,p,edit) {
+   let grant = /databases/(default)/documents/shares/$(c + '_' + p + '_' + request.auth.uid);
+   return request.auth != null && firestore.exists(grant) && firestore.get(grant).data.active
+    && firestore.get(grant).data.clinic == c && firestore.get(grant).data.patient == p && firestore.get(grant).data.recipient == request.auth.uid
+    && firestore.get(grant).data.expires > request.time
+    && (!edit || firestore.get(grant).data.access == 'edit');
+  }
+  match /clinics/{c}/patients/{patient}/{fileId} {
+   allow read: if owner(c) || shared(c,patient,false);
+   allow create: if resource == null && (owner(c) || shared(c,patient,true))
+    && firestore.exists(/databases/(default)/documents/clinics/$(c)/patients/$(patient))
+    && request.resource.size > 0 && request.resource.size <= 15 * 1024 * 1024
+    && request.resource.contentType in ['application/pdf','image/jpeg','image/png','image/webp'];
+   allow delete: if owner(c) || (shared(c,patient,true)
+    && !firestore.exists(/databases/(default)/documents/clinics/$(c)/documents/$(fileId)));
+  }
+ }
+}

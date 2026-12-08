@@ -15,7 +15,7 @@ import {
 } from "firebase/firestore";
 import type { Entity, Row } from "./model";
 export const online = import.meta.env.MODE === "pages";
-const app = initializeApp(online ? {
+export const app = initializeApp(online ? {
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -40,26 +40,28 @@ export async function save(
   changes: Change[],
   reason: string,
   expected: { k: Entity; row: Row }[] = [],
+  clinic = "user-" + auth.currentUser?.uid,
 ) {
   if (!auth.currentUser || !reason.trim())
     throw Error("Modificarea necesită autentificare și motiv.");
   const actor = auth.currentUser.uid;
+  const targetGroup = (k: string) => collection(db, "clinics", clinic, k);
   await runTransaction(db, async (tx) => {
-    const refs = changes.map((c) => doc(group(c.k), c.value.id));
-    const snapshots = await Promise.all(refs.map((ref) => tx.get(ref)));
+    const refs = changes.map((c) => doc(targetGroup(c.k), c.value.id));
+    const snapshots = await Promise.all(refs.map((ref, index) => changes[index].old ? tx.get(ref) : Promise.resolve(null)));
     for (const { k, row } of expected) {
-      const snap = await tx.get(doc(group(k), row.id));
+      const snap = await tx.get(doc(targetGroup(k), row.id));
       if (snap.data()?.version !== row.version)
         throw Error("Fișa s-a modificat. Redeschide formularul.");
     }
     changes.forEach((c, i) => {
-      const before = snapshots[i].data() ?? null;
+      const before = snapshots[i]?.data() ?? null;
       if ((before?.version ?? 0) !== (c.old?.version ?? 0))
         throw Error("Fișa s-a modificat. Redeschide formularul.");
       const auditId = id(),
         after = { ...c.value, version: (before?.version ?? 0) + 1, auditId };
       tx.set(refs[i], after);
-      tx.set(doc(group("audit"), auditId), {
+      tx.set(doc(targetGroup("audit"), auditId), {
         actor,
         at: serverTimestamp(),
         entity: c.k,

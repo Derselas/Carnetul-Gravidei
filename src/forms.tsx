@@ -1,3 +1,5 @@
+import { collection, doc, onSnapshot, setDoc, deleteDoc } from "firebase/firestore";
+import { db, auth } from "./store";
 import { t } from "./i18n";
 import React, { useEffect, useRef, useState } from "react";
 import { X, Check, Settings, ClipboardPenLine } from "lucide-react";
@@ -100,6 +102,10 @@ export const visitFields: Field[] = [
   ["bp", "Tensiune arterială (mmHg, ex. 120/80)"],
   ["weight", "Greutate maternă (kg)", "decimal"],
   ["fetal", "Greutate fetală estimată (g)", "decimal"],
+  ["hc", "Circumferință craniană (mm)", "decimal"],
+  ["ac", "Circumferință abdominală (mm)", "decimal"],
+  ["fl", "Lungimea femurului (mm)", "decimal"],
+  ["fetusLabel", "Identificator făt (pentru sarcini multiple)"],
   ["labs", "Rezultate de laborator", "area"],
   ["ultrasound", "Ecografie", "area"],
   ...morphologyFields,
@@ -112,6 +118,7 @@ export type FormSpec = {
   fields: Field[];
   initial?: Record<string, any>;
   profile?: boolean;
+  consultation?: boolean;
   reason?: boolean;
   render?: (v: Row) => React.ReactNode;
   submit: (v: Row, reason: string) => Promise<void>;
@@ -128,6 +135,17 @@ export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
     ),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
+  const [templates, setTemplates] = useState<Row[]>([]);
+  const [templateName, setTemplateName] = useState("");
+  const [templateId, setTemplateId] = useState("");
+  const [templateMessage, reportTemplate] = useState("");
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  useEffect(() => {
+    if (!spec.consultation) return;
+    return onSnapshot(collection(db, "clinics", "user-" + auth.currentUser!.uid, "templates"), snapshot => {
+      setTemplates(snapshot.docs.map(d => ({ ...d.data(), id: d.id })));
+    }, () => reportTemplate("Șabloanele nu pot fi încărcate. Verifică regulile Firestore."));
+  }, [spec.consultation]);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -174,6 +192,41 @@ export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
             <X />
           </button>
         </header>
+        {spec.consultation && <section className="templateTools">
+          <label>{t("Șablon personal")}
+            <select value={templateId} onChange={event => {
+              const key = event.target.value, template = templates.find(item => item.id === key);
+              setTemplateId(key);
+              setTemplateName(template?.name || "");
+              if (template) set(current => ({ ...current, notes: template.notes, labs: template.labs, ultrasound: template.ultrasound, plan: template.plan }));
+            }}>
+              <option value="">{t("Fără șablon")}</option>
+              {templates.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
+            </select>
+          </label>
+          <label>{t("Numele șablonului")}<input maxLength={120} value={templateName} onChange={event => setTemplateName(event.target.value)} /></label>
+          <button type="button" className="secondary" disabled={savingTemplate || !templateName.trim()} onClick={async () => {
+            setSavingTemplate(true); reportTemplate("");
+            try {
+              const key = crypto.randomUUID();
+              await setDoc(doc(db, "clinics", "user-" + auth.currentUser!.uid, "templates", key), {
+                name: templateName.trim(), notes: v.notes || "", labs: v.labs || "", ultrasound: v.ultrasound || "", plan: v.plan || "",
+              });
+              setTemplateId(key);
+              reportTemplate("Șablon salvat.");
+            } catch { reportTemplate("Salvarea șablonului a eșuat."); }
+            finally { setSavingTemplate(false); }
+          }}>{t("Salvează conținutul ca șablon nou")}</button>
+          {templateId && <button type="button" className="link" disabled={savingTemplate} onClick={async () => {
+            setSavingTemplate(true);
+            try {
+              await deleteDoc(doc(db, "clinics", "user-" + auth.currentUser!.uid, "templates", templateId));
+              setTemplateId(""); setTemplateName(""); reportTemplate("Șablon șters.");
+            } catch { reportTemplate("Ștergerea șablonului a eșuat."); }
+            finally { setSavingTemplate(false); }
+          }}>{t("Șterge șablonul")}</button>}
+          <p role="status">{t(templateMessage)}</p>
+        </section>}
         <div className="fields">
           {[
             ...spec.fields,
@@ -201,12 +254,14 @@ export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
                   </select>
                 ) : type === "area" ? (
                   <textarea
+                    aria-label={t(l) + (required ? " *" : "")}
                     required={required}
                     value={v[k] ?? ""}
                     onChange={(e) => set({ ...v, [k]: e.target.value })}
                   />
                 ) : (
                   <input
+                    aria-label={t(l) + (required ? " *" : "")}
                     required={required}
                     type={
                       ["decimal", "integer", "year"].includes(type)

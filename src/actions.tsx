@@ -30,6 +30,7 @@ export function actions(
   data: Data,
   show: (s: FormSpec) => void,
   open: (p: string, g?: string) => void,
+  saveChanges: typeof save = save,
 ) {
   const write = (k: Change["k"], v: Row, old?: Row): Change => ({
     k,
@@ -59,7 +60,7 @@ export function actions(
           } as Row,
           p,
         );
-        await save([c], r);
+        await saveChanges([c], r);
         open(c.value.id);
       },
     });
@@ -115,7 +116,7 @@ export function actions(
           } as Row,
           g,
         );
-        await save([c], r);
+        await saveChanges([c], r);
         open(p.id, c.value.id);
       },
     });
@@ -167,7 +168,7 @@ export function actions(
               p,
             ),
           );
-        await save(edits, r);
+        await saveChanges(edits, r);
       },
     });
   }
@@ -208,7 +209,7 @@ export function actions(
             throw Error("Valorile glicemiei trebuie să fie numere pozitive.");
           if (glucose.length && !v.ogttUnit) throw Error("Selectează unitatea valorilor glicemiei.");
         }
-        await save([write("patients", clean(v), p)], r);
+        await saveChanges([write("patients", clean(v), p)], r);
       },
     });
   }
@@ -220,7 +221,7 @@ export function actions(
       reason: true,
       submit: async (value, reason) => {
         if (value.morphologyDate > today()) throw Error("Data morfologiei nu poate fi în viitor.");
-        await save([write("visits", { ...v, morphology: value.morphology, morphologyDate: value.morphologyDate }, v)], reason);
+        await saveChanges([write("visits", { ...v, morphology: value.morphology, morphologyDate: value.morphologyDate }, v)], reason);
       },
     });
   }
@@ -236,7 +237,7 @@ export function actions(
         if (!v.result) throw Error("Selectează rezultatul sarcinii.");
         if (!v.end) throw Error("Completează data reală a încheierii.");
         validatePregnancy({ ...g, ...clean(v), status: "Încheiată" } as Row);
-        await save(
+        await saveChanges(
           [
             write(
               "pregnancies",
@@ -257,7 +258,7 @@ export function actions(
       render: () => <p className="formNote">{t("Sarcina, consultațiile și programările ei vor fi ascunse din aplicație. Documentele și jurnalul se păstrează pentru recuperare.")}</p>,
       submit: async (v, reason) => {
         if (v.confirmation.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase() !== "STERGE") throw Error("Scrie STERGE pentru confirmare.");
-        await save([write("pregnancies", { ...g, deleted: true, deletedAt: today() }, g)], reason);
+        await saveChanges([write("pregnancies", { ...g, deleted: true, deletedAt: today() }, g)], reason);
         open(p.id);
       },
     });
@@ -305,7 +306,7 @@ export function actions(
             : options.find((x) => label(x) === v.selected));
         if (!pregnancy) throw Error("Adaugă mai întâi o sarcină activă.");
         const { selected, ...values } = clean(v);
-        await save(
+        await saveChanges(
           [
             write(
               "appointments",
@@ -330,6 +331,7 @@ export function actions(
     ];
     show({
       title: "Înregistrează consultația",
+      consultation: true,
       fields,
       initial: { date: a?.date ?? today() },
       render: (v) => (
@@ -347,6 +349,10 @@ export function actions(
           (v.next && v.next < v.date)
         )
           throw Error("Verifică data și ora vizitei următoare.");
+        for (const key of ["hc", "ac", "fl"]) {
+          if (v[key] && (!Number.isFinite(Number(v[key])) || Number(v[key]) <= 0))
+            throw Error("Măsurătorile biometrice trebuie să fie pozitive, în milimetri.");
+        }
         if (v.fetal && (!Number.isFinite(Number(v.fetal)) || Number(v.fetal) <= 0))
           throw Error("Greutatea fetală estimată trebuie să fie un număr pozitiv, în grame.");
         if (v.bp && !bloodPressure(v.bp)) throw Error("Introdu tensiunea în format sistolică/diastolică, de exemplu 120/80.");
@@ -386,7 +392,7 @@ export function actions(
               patient: p.id,
             }),
           );
-        await save(edits, r, [
+        await saveChanges(edits, r, [
           { k: "pregnancies", row: g },
           { k: "patients", row: p },
         ]);

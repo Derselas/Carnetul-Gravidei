@@ -262,6 +262,8 @@ try {
       "visits",
       "appointments",
       "pregnancies",
+      "checklist",
+      "documents",
     ]) {
       const snap = await clinic
         .collection(key)
