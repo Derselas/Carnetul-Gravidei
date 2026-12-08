@@ -459,6 +459,49 @@ Selectează o consultație validă.|Select a valid visit.|Válassz érvényes vi
 Descărcarea a eșuat. Verifică accesul, regulile Storage și configurația CORS.|Download failed. Check access, Storage rules and CORS configuration.|Sikertelen letöltés. Ellenőrizd a hozzáférést, a Storage-szabályokat és a CORS-beállításokat.
 
 Pentru funcțiile noi, publică regulile Firestore actualizate.|Publish the updated Firestore rules to enable the new features.|Az új funkciókhoz tedd közzé a frissített Firestore-szabályokat.
+Backup pacientă|Patient backup|Páciens biztonsági mentése
+Backup total|Full backup|Teljes biztonsági mentés
+Exportă fișele și istoricul în format JSON. Păstrează fișierul într-un loc sigur: conține date medicale.|Export records and history as JSON. Keep the file secure: it contains medical data.|Adatlapok és előzmények exportálása JSON formátumban. Őrizze biztonságos helyen: egészségügyi adatokat tartalmaz.
+Exportă backup pacientă|Export patient backup|Páciens mentésének exportálása
+Exportă backup total|Export full backup|Teljes mentés exportálása
+Încarcă backup pacientă|Upload patient backup|Páciens mentésének betöltése
+Încarcă backup total sau individual|Upload full or patient backup|Teljes vagy páciensmentés betöltése
+Verifică înainte de import|Review before importing|Ellenőrzés importálás előtt
+Înregistrări|Records|Bejegyzések
+Importul creează copii separate și păstrează datele existente. Partajările importate rămân inactive.|Import creates separate copies and keeps existing data. Imported shares remain inactive.|Az importálás külön másolatokat hoz létre, a meglévő adatokat megőrzi. Az importált megosztások inaktívak maradnak.
+Înlocuiește și profilul meu din acest backup|Also replace my profile from this backup|A profilom cseréje is ebből a mentésből
+Importă copii din backup|Import copies from backup|Másolatok importálása a mentésből
+Se importă…|Importing…|Importálás…
+Backup exportat.|Backup exported.|Biztonsági mentés exportálva.
+Import finalizat. Copiile sunt disponibile în lista de paciente.|Import complete. Copies are available in the patient list.|Az importálás kész. A másolatok a pácienslistában találhatók.
+Importul nu este finalizat. Reîncarcă același fișier pentru a continua.|Import is incomplete. Upload the same file to resume.|Az importálás nem fejeződött be. A folytatáshoz töltse be ugyanazt a fájlt.
+Pentru backup, publică regulile Firestore actualizate.|Publish the updated Firestore rules to use backups.|A mentések használatához tegye közzé a frissített Firestore-szabályokat.
+Operația a eșuat. Reîncearcă.|Operation failed. Try again.|A művelet sikertelen. Próbálja újra.
+Backupul depășește 20 MB.|Backup exceeds 20 MB.|A mentés nagyobb mint 20 MB.
+Alege un backup individual pentru această pagină.|Choose a patient backup for this page.|Ehhez az oldalhoz válasszon páciensmentést.
+Toate drepturile rezervate.|All rights reserved.|Minden jog fenntartva.
+Sesiunea s-a schimbat. Reîncearcă după autentificare.|Session changed. Sign in and try again.|A munkamenet megváltozott. Jelentkezzen be újra.
+Finalizează importul în curs înainte de export.|Complete the pending import before exporting.|Exportálás előtt fejezze be a folyamatban lévő importálást.
+Pacienta nu mai există.|Patient no longer exists.|A páciens már nem létezik.
+Acest backup a fost deja importat.|This backup has already been imported.|Ez a mentés már importálva lett.
+Fișierul nu conține JSON valid.|File does not contain valid JSON.|A fájl nem tartalmaz érvényes JSON-adatokat.
+Structura backupului este prea complexă.|Backup structure is too complex.|A mentés szerkezete túl összetett.
+Backupul conține câmpuri nepermise.|Backup contains disallowed fields.|A mentés nem engedélyezett mezőket tartalmaz.
+Format de backup necunoscut.|Unknown backup format.|Ismeretlen mentési formátum.
+Backup incomplet.|Incomplete backup.|Hiányos mentés.
+Lipsesc colecții din backup.|Collections are missing from the backup.|Gyűjtemények hiányoznak a mentésből.
+Identificatori lipsă sau duplicați în backup.|Missing or duplicate identifiers in backup.|Hiányzó vagy ismétlődő azonosítók a mentésben.
+O fișă din backup este prea mare.|A backup record is too large.|A mentés egyik adatlapja túl nagy.
+Backupul individual trebuie să conțină o singură pacientă.|Patient backup must contain exactly one patient.|A páciensmentésnek pontosan egy pácienst kell tartalmaznia.
+Backupul conține legături către paciente inexistente.|Backup references missing patients.|A mentés nem létező páciensekre hivatkozik.
+Legătură invalidă între sarcină și pacientă.|Invalid pregnancy and patient link.|Érvénytelen kapcsolat a várandósság és a páciens között.
+Datele pacientei sunt incomplete.|Patient details are incomplete.|A páciens adatai hiányosak.
+O înregistrare din backup este prea mare.|A backup entry is too large.|A mentés egyik bejegyzése túl nagy.
+Backupul conține prea multe înregistrări (maximum 10000).|Backup contains too many records (maximum 10000).|A mentés túl sok bejegyzést tartalmaz (legfeljebb 10000).
+Șablon invalid în backup.|Invalid template in backup.|Érvénytelen sablon a mentésben.
+Partajare invalidă în backup.|Invalid share in backup.|Érvénytelen megosztás a mentésben.
+Profil invalid în backup.|Invalid profile in backup.|Érvénytelen profil a mentésben.
+Backupul pacientei conține setări de cont.|Patient backup contains account settings.|A páciensmentés fiókbeállításokat tartalmaz.
 `;
 for (const line of entries.trim().split("\n")) {
   const [ro, en, hu] = line.split("|");

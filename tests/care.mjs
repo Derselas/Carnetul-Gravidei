@@ -52,7 +52,7 @@ try {
   await fill("Circumferință craniană (mm)", "180"); await fill("Circumferință abdominală (mm)", "160");
   await fill("Lungimea femurului (mm)", "35"); await submit();
   await page.getByText("180", { exact: false }).first().waitFor();
-  assert.equal(await page.locator('input[type="file"]').count(), 0);
+  assert.equal(await page.locator('input[type="file"][accept*="image"]').count(), 0);
   assert.equal(await page.getByRole("heading", { name: "Dosar de documente", exact: true }).count(), 0);
   await page.getByLabel("UID coleg", { exact: true }).fill(peer);
   await page.getByLabel("Acces până la (ora locală)", { exact: true }).fill(due + "T12:00");

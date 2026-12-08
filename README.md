@@ -86,3 +86,15 @@ Publică firestore.rules după actualizare. Noile colecții sunt checklist și d
 Stocarea documentelor este pusă pe pauză. Încărcarea, descărcarea și citirea metadatelor documentelor sunt scoase din aplicație. Configurația Storage rămâne disponibilă în istoricul proiectului pentru o eventuală reactivare. Datele deja existente în servicii rămân păstrate.
 
 Validare locală cu Node 24, Java 21 și Chromium: npm run emulators (auth, firestore), npm run seed, npm run dev, apoi npm run test:care. Testele folosesc exclusiv emulatoarele și conturi/fișe fictive și verifică inclusiv accesul read/edit, expirarea și revocarea. Fișierele create anterior publicării Storage și datele serviciului real nu sunt accesate de aceste teste.
+
+## Backup JSON
+
+În Paciente → Backup total poți exporta sau importa întregul cont. În fișa pacientei → Backup pacientă exportul și importul sunt individuale. Fișierul include fișele, sarcinile (inclusiv cele șterse), consultațiile, programările, checklisturile și auditul. Backupul total include și profilul și șabloanele. Nu include parolele Authentication sau documentele din Storage, funcție pusă pe pauză.
+
+Importul validează formatul CronoBebe v1, dimensiunea (maximum 20 MB și 10.000 înregistrări) și legăturile. Creează copii cu ID-uri noi, fără să înlocuiască fișele existente. Profilul poate fi înlocuit opțional. Partajările sunt copiate inactive și se reactivează explicit. Istoricul original este arhivat separat de auditul nou al importului. Fișierele conțin date medicale necriptate și trebuie păstrate în siguranță de utilizator.
+
+Publică regulile din firestore.rules pentru colecția privată backupImports și subcolecția originalAudit. Un import întrerupt rămâne ascuns din lista de paciente; reîncărcarea aceluiași fișier îl reia, fără duplicarea rândurilor deja scrise. Același fișier finalizat nu poate fi importat din nou. Exportul este blocat cât timp există un import nefinalizat.
+
+Testare: npm test, npm run test:rules și npm run test:backup (ultimele două cu emulatoarele pornite; testul de backup necesită și Vite la portul 3000).
+
+© 2026 Negrea Danut. Toate drepturile rezervate.

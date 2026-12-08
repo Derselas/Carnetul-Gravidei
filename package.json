@@ -11,7 +11,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:rules": "node tests/rules.mjs",
     "test:ui": "node tests/ui.mjs",
-    "test:care": "node tests/sharing.mjs && node tests/care.mjs"
+    "test:care": "node tests/sharing.mjs && node tests/care.mjs",
+    "test:backup": "node tests/backup.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.2.0",

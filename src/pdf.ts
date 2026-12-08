@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { jsPDF } from "jspdf";
 export async function makePdf(paper: HTMLElement) {
   const response = await fetch(`${import.meta.env.BASE_URL}fonts/DejaVuSans.ttf`);
@@ -42,6 +43,8 @@ export async function makePdf(paper: HTMLElement) {
     pdf.setFontSize(8);
     pdf.setTextColor("#777078");
     pdf.text("CronoBebe", 18, 287);
+    pdf.setFontSize(7);
+    pdf.text(`© ${new Date().getFullYear()} Negrea Danut. ${t("Toate drepturile rezervate.")}`, 18, 292);
     pdf.text(i + " / " + pdf.getNumberOfPages(), 192, 287, { align: "right" });
   }
   pdf.save("rezumat-medical.pdf");

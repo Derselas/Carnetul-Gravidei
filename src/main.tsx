@@ -1,3 +1,4 @@
+import { BackupTools } from "./BackupTools";
 import { CareTools } from "./CareTools";
 import { SharePatient, SharedInbox } from "./Sharing";
 import { RecoveryBin } from "./RecoveryBin";
@@ -64,7 +65,7 @@ import { actions } from "./actions";
 import { Form, type FormSpec } from "./forms";
 import { RecordView, byDate } from "./Record";
 import { Calendar } from "./Calendar";
-import { Brand, Botanical } from "./Brand";
+import { Brand, Botanical, Copyright } from "./Brand";
 function Login() {
   const [email, setEmail] = useState(online ? "" : "medic@cabinet.test"),
     [password, setPassword] = useState(""),
@@ -182,6 +183,7 @@ function Login() {
               <b>{t("Demo local")}</b>{t("Cont fictiv · Parola de test se găsește în README.")}</span>
           </div>}
         </div>
+        <Copyright />
       </section>
     </main>
   );
@@ -219,6 +221,8 @@ function Clinic({ user }: { user: User }) {
   const accountName = [member.last, member.first].filter(Boolean).join(" ") || member.name || user.displayName || user.email || "Utilizator";
   const initials = accountName.replace(/^Dr\.\s+/i, "").split(/\s+/).slice(0, 2)
     .map((word) => word.charAt(0)).join("").toLocaleUpperCase("ro");
+  const [completedImports, setCompletedImports] = useState<Set<string>>(new Set());
+  useEffect(() => onSnapshot(group("backupImports"), snap => setCompletedImports(new Set(snap.docs.filter(d => d.data().status === "complete").map(d => d.id))), () => setCompletedImports(new Set())), [user.uid]);
   const [rawData, setData] = useState<Data>(empty),
     [loaded, load] = useState(false),
     [careAvailable, setCareAvailable] = useState(true),
@@ -294,12 +298,13 @@ function Clinic({ user }: { user: User }) {
       subs.forEach((u) => u());
     };
   }, [user]);
-  const deletedPregnancies = new Set(rawData.pregnancies.filter(g => g.deleted).map(g => g.id));
+  const visibleRawData = Object.fromEntries(entities.map(k => [k, rawData[k].filter(row => !row.importJob || completedImports.has(row.importJob))])) as Data;
+  const deletedPregnancies = new Set(visibleRawData.pregnancies.filter(g => g.deleted).map(g => g.id));
   const data: Data = {
-    ...rawData,
-    pregnancies: rawData.pregnancies.filter(g => !g.deleted),
-    visits: rawData.visits.filter(v => !deletedPregnancies.has(v.pregnancy)),
-    appointments: rawData.appointments.filter(a => !deletedPregnancies.has(a.pregnancy)),
+    ...visibleRawData,
+    pregnancies: visibleRawData.pregnancies.filter(g => !g.deleted),
+    visits: visibleRawData.visits.filter(v => !deletedPregnancies.has(v.pregnancy)),
+    appointments: visibleRawData.appointments.filter(a => !deletedPregnancies.has(a.pregnancy)),
   };
   function editProfile() {
     show({
@@ -648,10 +653,13 @@ function Clinic({ user }: { user: User }) {
             <CareTools patient={p} pregnancy={g} data={data} show={show} />
             <SharePatient patient={p} />
           </>}
+          {loaded && !error && page === "Fișă" && p && <BackupTools key={p.id} patient={p.id} />}
           {loaded && !error && page === "Paciente" && <>
-            <RecoveryBin data={rawData} show={show} />
+            <BackupTools />
+            <RecoveryBin data={visibleRawData} show={show} />
             <SharedInbox />
           </>}
+          <Copyright />
         </div>
       </main>
       {form && <Form spec={form} close={() => show(null)} />}

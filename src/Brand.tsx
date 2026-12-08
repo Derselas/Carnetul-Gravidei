@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef } from "react";
 export function Brand() {
   return (
@@ -120,3 +121,5 @@ export function Botanical() {
     />
   );
 }
+
+export function Copyright() { return <footer className="copyright">© {new Date().getFullYear()} Negrea Danut. {t("Toate drepturile rezervate.")}</footer>; }

@@ -54,6 +54,11 @@ try {
   await setDoc(profileDoc, { ...profile, language: "English" });
   assert.equal((await getDoc(profileDoc)).get("language"), "English");
   await assert.rejects(setDoc(profileDoc, { ...profile, language: "invalid" }), { code: "permission-denied" });
+  const importRef = doc(db, "clinics", "user-" + createdUid, "backupImports", "job");
+  await setDoc(importRef, {status:"pending"});
+  assert.equal((await getDoc(importRef)).get("status"), "pending");
+  await assert.rejects(getDoc(doc(db, "clinics/user-medic-demo/backupImports/job")), {code:"permission-denied"});
+  await assert.rejects(setDoc(doc(db, "clinics/user-medic-demo/backupImports/job"), {status:"complete"}), {code:"permission-denied"});
   const personalPatients = collection(db, "clinics", "user-" + createdUid, "patients");
   assert.ok((await getDocs(personalPatients)).empty);
   assert.equal((await getDoc(doc(db, "clinics", "cabinet", "members", createdUid))).exists(), false);
@@ -80,7 +85,7 @@ try {
   );
 } finally {
   if (createdUid) {
-    await adminStore().doc("clinics/user-" + createdUid + "/members/" + createdUid).delete();
+    await adminStore().recursiveDelete(adminStore().doc("clinics/user-" + createdUid));
     await adminAuth().deleteUser(createdUid);
   }
   await terminate(db);
