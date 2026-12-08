@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import {
@@ -52,20 +53,18 @@ export function Calendar({
     <>
       <div className="pageTitle">
         <div>
-          <h1>Calendarul cabinetului</h1>
-          <p>Programări și consultații · Europe/Bucharest</p>
+          <h1>{t("Calendarul cabinetului")}</h1>
+          <p>{t("Programări și consultații · Europe/Bucharest")}</p>
         </div>
         <button className="primary" onClick={() => act.appointment()}>
-          <Plus size={16} />
-          Adaugă programare
-        </button>
+          <Plus size={16} />{t("Adaugă programare")}</button>
       </div>
       <div className="panel calendar">
         <header>
           <div className="controls">
             <button
               className="icon"
-              aria-label="Anterior"
+              aria-label={t("Anterior")}
               onClick={() => move(-1)}
             >
               <ChevronLeft />
@@ -77,7 +76,7 @@ export function Calendar({
             </b>
             <button
               className="icon"
-              aria-label="Următor"
+              aria-label={t("Următor")}
               onClick={() => move(1)}
             >
               <ChevronRight />
@@ -87,22 +86,18 @@ export function Calendar({
             <button
               className={!month ? "on" : ""}
               onClick={() => setMonth(false)}
-            >
-              Săptămână
-            </button>
+            >{t("Săptămână")}</button>
             <button
               className={month ? "on" : ""}
               onClick={() => setMonth(true)}
-            >
-              Lună
-            </button>
+            >{t("Lună")}</button>
           </div>
         </header>
         <div className="calScroll">
           <div className="calGrid">
             {["Lun", "Mar", "Mie", "Joi", "Vin", "Sâm", "Dum"].map((l) => (
-              <b className="weekday" key={l}>
-                {l}
+              <b className="weekday" key={t(l)}>
+                {t(l)}
               </b>
             ))}
             {Array.from({ length: month ? 42 : 7 }, (_, i) => {
@@ -126,9 +121,8 @@ export function Calendar({
                   ))}
                   {forDay(d).map((a) => (
                     <small key={a.id}>
-                      {a.time} · {patient(a).first}
-                      <br />
-                      VG {visitGA(a, pregnancy(a))}
+                      {a.time}{t(" · ")}{patient(a).first}
+                      <br />{t("VG ")}{visitGA(a, pregnancy(a))}
                     </small>
                   ))}
                 </button>
@@ -149,17 +143,17 @@ export function Calendar({
               <i style={{ backgroundColor: p.calendarColor || defaultCalendarColor }} />
               {full(p)}
             </b>
-            <p>Sarcină · {start} – {end}</p>
-            <button className="link" onClick={() => open(p.id, g.id)}>Deschide fișa</button>
+            <p>{t("Sarcină · ")}{start}{t(" – ")}{end}</p>
+            <button className="link" onClick={() => open(p.id, g.id)}>{t("Deschide fișa")}</button>
           </div>
         ))}
         {forDay(selected).map((a) => (
           <div className="entry" key={a.id}>
             <b>
-              {a.time} · {full(patient(a))}
+              {a.time}{t(" · ")}{full(patient(a))}
             </b>
             <p>
-              {a.type} · {a.status} · VG {visitGA(a, pregnancy(a))} ·{" "}
+              {t(a.type)}{t(" · ")}{t(a.status)}{t(" · VG ")}{visitGA(a, pregnancy(a))}{t(" ·")}{" "}
               {a.certainty ||
                 (pregnancy(a)?.due
                   ? "Confirmată"
@@ -170,31 +164,25 @@ export function Calendar({
             <button
               className="link"
               onClick={() => open(a.patient, a.pregnancy)}
-            >
-              Deschide fișa
-            </button>
+            >{t("Deschide fișa")}</button>
             {a.status !== "Efectuată" && (
               <>
                 <button
                   className="link"
                   onClick={() => act.appointment(pregnancy(a), a)}
-                >
-                  Modifică programarea
-                </button>
+                >{t("Modifică programarea")}</button>
                 {a.status === "Programată" &&
                   pregnancy(a)?.status === "Activă" && (
                     <button
                       className="link"
                       onClick={() => act.consult(pregnancy(a)!, patient(a), a)}
-                    >
-                      Înregistrează consultația
-                    </button>
+                    >{t("Înregistrează consultația")}</button>
                   )}
               </>
             )}
           </div>
         ))}
-        {!forDay(selected).length && <p>Nicio programare în această zi.</p>}
+        {!forDay(selected).length && <p>{t("Nicio programare în această zi.")}</p>}
       </div>
     </>
   );

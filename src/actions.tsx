@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { defaultCalendarColor, validatePregnancy } from "./model";
 import {
   today,
@@ -69,7 +70,7 @@ export function actions(
       render: (v) => (
         <div className="formNote">
           {v.lmp && (
-            <p>Estimare preliminară din DUM · {fmt(shift(v.lmp, 280))}</p>
+            <p>{t("Estimare preliminară din DUM · ")}{fmt(shift(v.lmp, 280))}</p>
           )}
           {g &&
             data.appointments
@@ -81,9 +82,7 @@ export function actions(
               )
               .map((a) => (
                 <p key={a.id}>
-                  {fmt(a.date)} · {a.time} · VG {ga(dating(v), a.date)} (
-                  {certainty(v)})
-                </p>
+                  {fmt(a.date)}{t(" · ")}{a.time}{t(" · VG ")}{ga(dating(v), a.date)}{t(" (")}{certainty(v)}{t(")")}</p>
               ))}
         </div>
       ),
@@ -230,11 +229,11 @@ export function actions(
   function deletePreg(p: Row, g: Row) {
     show({
       title: "Șterge sarcina",
-      fields: [["confirmation", "Scrie ȘTERGE pentru confirmare", "text!"]],
+      fields: [["confirmation", "Scrie STERGE pentru confirmare", "text!"]],
       reason: true,
-      render: () => <p className="formNote">Sarcina, consultațiile și programările ei vor fi ascunse din aplicație. Documentele și jurnalul se păstrează pentru recuperare.</p>,
+      render: () => <p className="formNote">{t("Sarcina, consultațiile și programările ei vor fi ascunse din aplicație. Documentele și jurnalul se păstrează pentru recuperare.")}</p>,
       submit: async (v, reason) => {
-        if (v.confirmation.trim() !== "ȘTERGE") throw Error("Scrie ȘTERGE pentru confirmare.");
+        if (v.confirmation.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase() !== "STERGE") throw Error("Scrie STERGE pentru confirmare.");
         await save([write("pregnancies", { ...g, deleted: true, deletedAt: today() }, g)], reason);
         open(p.id);
       },
@@ -311,10 +310,8 @@ export function actions(
       fields,
       initial: { date: a?.date ?? today() },
       render: (v) => (
-        <div className="formNote">
-          Vârsta pacientei · {age(p.birth, v.date)} ani　 VG ·{" "}
-          {ga(dating(g), v.date)} ({certainty(g)})
-        </div>
+        <div className="formNote">{t("Vârsta pacientei · ")}{age(p.birth, v.date)}{t(" ani　 VG ·")}{" "}
+          {ga(dating(g), v.date)}{t(" (")}{certainty(g)}{t(")")}</div>
       ),
       submit: async (v, r) => {
         if (v.date > today() || (a && v.date !== a.date))

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef } from "react";
 import { BookHeart } from "lucide-react";
 export function Brand() {
@@ -6,10 +7,7 @@ export function Brand() {
       <i>
         <BookHeart size={25} strokeWidth={1.6} />
       </i>
-      <strong>
-        Carnetul
-        <br />
-        gravidei<span>.</span>
+      <strong>{t("Carnetul")}<br />{t("gravidei")}<span>{t(".")}</span>
       </strong>
     </div>
   );

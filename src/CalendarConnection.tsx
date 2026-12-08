@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { initializeApp } from "firebase/app";
 import { browserPopupRedirectResolver, GoogleAuthProvider, initializeAuth, inMemoryPersistence, signInWithPopup, signOut } from "firebase/auth";
@@ -91,8 +92,8 @@ export function CalendarConnection({ uid, data, selected }: { uid: string; data:
     } finally { if (live.current) setBusy(false); }
   }
   return <section className="panel details calendarConnection">
-    <h2>Google Calendar</h2>
-    <p>Trimite aliasul, culoarea și reperele săptămânale într-un calendar separat pentru această sarcină.</p>
+    <h2>{t("Google Calendar")}</h2>
+    <p>{t("Trimite aliasul, culoarea și reperele săptămânale într-un calendar separat pentru această sarcină.")}</p>
     <button className="secondary" disabled={busy} onClick={connect}>{session ? "Reconectează Google Calendar" : "Conectează Google Calendar"}</button>
     {session && <form onSubmit={async e => {
       e.preventDefault();
@@ -106,9 +107,9 @@ export function CalendarConnection({ uid, data, selected }: { uid: string; data:
       });
       setBusy(false);
     }}>
-      <label>Denumirea calendarului (alias)<input required maxLength={100} value={alias} onChange={e => setAlias(e.target.value)} /></label>
-      <button className="primary" disabled={busy || !marker || !dating(selected) || !alias.trim()}>Sincronizează această sarcină</button>
-      {!dating(selected) && <small>Completează mai întâi datarea sarcinii.</small>}
+      <label>{t("Denumirea calendarului (alias)")}<input required maxLength={100} value={alias} onChange={e => setAlias(e.target.value)} /></label>
+      <button className="primary" disabled={busy || !marker || !dating(selected) || !alias.trim()}>{t("Sincronizează această sarcină")}</button>
+      {!dating(selected) && <small>{t("Completează mai întâi datarea sarcinii.")}</small>}
     </form>}
     <p role="status">{message}</p>
   </section>;

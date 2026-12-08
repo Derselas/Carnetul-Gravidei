@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import React, { useEffect, useRef, useState } from "react";
 import { X, Check, Settings, ClipboardPenLine } from "lucide-react";
 import { today, type Row } from "./model";
@@ -146,11 +147,11 @@ export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
           <span className="iconTile">
             {spec.profile ? <Settings /> : <ClipboardPenLine />}
           </span>
-          <h2>{spec.title}</h2>
+          <h2>{t(spec.title)}</h2>
           <button
             type="button"
             className="icon"
-            aria-label="Închide"
+            aria-label={t("Închide")}
             disabled={busy}
             onClick={close}
           >
@@ -163,22 +164,22 @@ export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
             ...(spec.reason
               ? [["auditReason", "Motivul modificării", "area!"] as Field]
               : []),
-          ].map(([k, l, t = "text", opts]) => {
-            const type = t.replace("!", ""),
-              required = t.endsWith("!");
+          ].map(([k, l, fieldType = "text", opts]) => {
+            const type = fieldType.replace("!", ""),
+              required = fieldType.endsWith("!");
             return (
               <label key={k} className={type === "area" ? "wide" : ""}>
-                {l}
+                {t(l)}
                 {required ? " *" : ""}
                 {type === "select" ? (
                   <select
-                    aria-label={l}
+                    aria-label={t(l)}
                     value={v[k] ?? ""}
                     onChange={(e) => set({ ...v, [k]: e.target.value })}
                   >
                     {opts?.map((o) => (
                       <option key={o} value={o}>
-                        {o || "Nedocumentat"}
+                        {t(o || "Nedocumentat")}
                       </option>
                     ))}
                   </select>
@@ -219,7 +220,7 @@ export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
         {spec.render?.(v)}
         {error && (
           <p role="alert" className="error">
-            {error}
+            {t(error)}
           </p>
         )}
         <footer>
@@ -228,11 +229,9 @@ export function Form({ spec, close }: { spec: FormSpec; close: () => void }) {
             className="secondary"
             disabled={busy}
             onClick={close}
-          >
-            Renunță
-          </button>
+          >{t("Renunță")}</button>
           <button className="primary" disabled={busy}>
-            <Check size={16} /> {busy ? "Se salvează…" : "Salvează"}
+            <Check size={16} /> {t(busy ? "Se salvează…" : "Salvează")}
           </button>
         </footer>
       </form>

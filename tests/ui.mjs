@@ -202,7 +202,7 @@ try {
     2,
   );
   await click("Șterge sarcina");
-  await fill("Scrie ȘTERGE pentru confirmare *", "ȘTERGE");
+  await fill("Scrie STERGE pentru confirmare *", "sterge");
   await fill("Motivul modificării *", "Test ștergere sarcină");
   await submit();
   const testPatient = (await clinic.collection("patients").where("last", "==", tag).get()).docs[0];

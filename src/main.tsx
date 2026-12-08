@@ -1,3 +1,4 @@
+import { t, setLanguage, useLanguage } from "./i18n";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -76,33 +77,29 @@ function Login() {
         <div className="cover">
           <div className="coverFrame">
             <div className="coverLabel">
-              <span>OBSTETRICĂ</span>
-              <i>✧</i>
-              <span>GINECOLOGIE</span>
+              <span>{t("OBSTETRICĂ")}</span>
+              <i>{t("✧")}</i>
+              <span>{t("GINECOLOGIE")}</span>
             </div>
-            <div className="coverTitle">
-              Carnetul
-              <br />
-              <em>gravidei</em>
+            <div className="coverTitle">{t("Carnetul")}<br />
+              <em>{t("gravidei")}</em>
             </div>
-            <div className="ornament">✧</div>
+            <div className="ornament">{t("✧")}</div>
             <Botanical />
-            <div className="coverFoot">CABINET MEDICAL PRIVAT</div>
+            <div className="coverFoot">{t("CABINET MEDICAL PRIVAT")}</div>
           </div>
         </div>
         <div className="artFoot">
-          <span>Medicină maternală</span>
-          <i />
-          Fișă digitală
-        </div>
+          <span>{t("Medicină maternală")}</span>
+          <i />{t("Fișă digitală")}</div>
       </div>
       <section className="loginContent">
         <div className="loginForm">
           <header className="loginHeading">
             <span className="loginIcon" aria-hidden="true"><LockKeyhole /></span>
-          <h1>{register ? "Creează cont" : "Autentificare"}</h1>
+          <h1>{t(register ? "Creează cont" : "Autentificare")}</h1>
           </header>
-          <p>{register ? "Creează un cont pentru fișele pacientelor și calendarul tău." : "Intră în cabinetul tău pentru a accesa fișele pacientelor și calendarul consultațiilor."}</p>
+          <p>{t(register ? "Creează un cont pentru fișele pacientelor și calendarul tău." : "Intră în cabinetul tău pentru a accesa fișele pacientelor și calendarul consultațiilor.")}</p>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -125,9 +122,7 @@ function Login() {
               }
             }}
           >
-            <label>
-              Adresă de e-mail
-              <div className="inputIcon">
+            <label>{t("Adresă de e-mail")}<div className="inputIcon">
                 <Mail />
                 <input
                   autoComplete="username"
@@ -138,22 +133,20 @@ function Login() {
                 />
               </div>
             </label>
-            <label>
-              Parolă
-              <div className="inputIcon">
+            <label>{t("Parolă")}<div className="inputIcon">
                 <LockKeyhole />
                 <input
                   autoComplete={register ? "new-password" : "current-password"}
                   minLength={register ? 6 : undefined}
                   type={visible ? "text" : "password"}
-                  placeholder="Introdu parola"
+                  placeholder={t("Introdu parola")}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <button
                   type="button"
-                  aria-label="Afișează sau ascunde parola"
+                  aria-label={t("Afișează sau ascunde parola")}
                   onClick={() => see(!visible)}
                 >
                   {visible ? <EyeOff /> : <Eye />}
@@ -166,12 +159,12 @@ function Login() {
               </p>
             )}
             <button disabled={busy} className="primary loginSubmit">
-              {busy ? "Se verifică…" : register ? "Creează cont" : "Intră în cabinet"}
+              {t(busy ? "Se verifică…" : register ? "Creează cont" : "Intră în cabinet")}
               <ArrowRight size={17} />
             </button>
           </form>
           {online && <div className="loginAlternatives">
-            <div className="loginDivider">sau</div>
+            <div className="loginDivider">{t("sau")}</div>
             <button type="button" className="secondary googleLogin" disabled={busy} onClick={async () => {
             wait(true);
             fail("");
@@ -189,22 +182,20 @@ function Login() {
               fail([guidance[code] || "Autentificarea cu Google a eșuat.", code].filter(Boolean).join(" · "));
             }
             finally { wait(false); }
-          }}>Continuă cu Google</button>
+          }}>{t("Continuă cu Google")}</button>
             <div className="loginSwitch">
-              <span>{register ? "Ai deja un cont?" : "Nu ai cont?"}</span>
+              <span>{t(register ? "Ai deja un cont?" : "Nu ai cont?")}</span>
               <button type="button" className="link" disabled={busy} onClick={() => {
             setRegister(!register);
             setPassword("");
             fail("");
-          }}>{register ? "Autentifică-te" : "Creează cont"}</button>
+          }}>{t(register ? "Autentifică-te" : "Creează cont")}</button>
             </div>
           </div>}
           {!online && <div className="demoHint">
             <ShieldCheck size={19} />
             <span>
-              <b>Demo local</b>Cont fictiv · Parola de test se găsește în
-              README.
-            </span>
+              <b>{t("Demo local")}</b>{t("Cont fictiv · Parola de test se găsește în README.")}</span>
           </div>}
         </div>
       </section>
@@ -233,7 +224,7 @@ function Clinic({ user }: { user: User }) {
     try { localStorage.setItem(shiftKey, value ? "night" : "day"); }
     catch { /* The theme still works for the current session. */ }
   }
-  const [member, setMember] = useState({ name: "", last: "", first: "", role: "" });
+  const [member, setMember] = useState({ name: "", last: "", first: "", role: "", language: "Română" });
   const accountName = [member.last, member.first].filter(Boolean).join(" ") || member.name || user.displayName || user.email || "Utilizator";
   const initials = accountName.replace(/^Dr\.\s+/i, "").split(/\s+/).slice(0, 2)
     .map((word) => word.charAt(0)).join("").toLocaleUpperCase("ro");
@@ -256,7 +247,9 @@ function Clinic({ user }: { user: User }) {
       .then((s) => {
         if (!alive) return;
         const profile = s.data() ?? {};
+        setLanguage(profile.language || "ro");
         setMember({
+          language: profile.language || "Română",
           first: typeof profile.first === "string" ? profile.first : "",
           last: typeof profile.last === "string" ? profile.last : "",
           name: typeof profile.name === "string" ? profile.name.trim() : "",
@@ -299,14 +292,16 @@ function Clinic({ user }: { user: User }) {
         ["last", "Nume", "text!"],
         ["first", "Prenume", "text!"],
         ["role", "Funcție", "text!"],
+        ["language", "Limba aplicației", "select", ["Română", "English", "Magyar"]],
       ],
       initial: member,
       submit: async (v) => {
-        const profile = { last: v.last.trim(), first: v.first.trim(), role: v.role.trim() };
+        const profile = { last: v.last.trim(), first: v.first.trim(), role: v.role.trim(), language: v.language };
         if (Object.values(profile).some(value => !value || value.length > 120))
           throw Error("Completează fiecare câmp cu cel mult 120 de caractere.");
         await setDoc(doc(group("members"), user.uid), profile);
         setMember({ ...profile, name: "" });
+        setLanguage(profile.language);
       },
     });
     toggle(false);
@@ -370,10 +365,9 @@ function Clinic({ user }: { user: User }) {
     <header className="sectionHead">
       <h2>
         {icon}
-        {title}
+        {t(title)}
       </h2>
-      <button className="link" onClick={fn}>
-        Vezi toate <ChevronRight size={15} />
+      <button className="link" onClick={fn}>{t("Vezi toate ")}<ChevronRight size={15} />
       </button>
     </header>
   );
@@ -381,27 +375,27 @@ function Clinic({ user }: { user: User }) {
     <div className="shell" data-shift={night ? "night" : "day"}>
       <aside className={menu ? "open" : ""}>
         <Brand />
-        <div className="navLabel">CABINET</div>
+        <div className="navLabel">{t("CABINET")}</div>
         <nav>
           {pages.map((l, i) => {
             const I = navIcons[i];
             return (
               <button
-                key={l}
+                key={t(l)}
                 className={
                   page === l || (page === "Fișă" && i === 1) ? "active" : ""
                 }
                 onClick={() => nav(l)}
               >
                 <I size={19} />
-                {l}
+                {t(l)}
               </button>
             );
           })}
         </nav>
-        <div className="shiftControl" role="group" aria-label="Tema cabinetului">
-          <button aria-pressed={!night} onClick={() => chooseShift(false)}><Sun size={15} />Day shift</button>
-          <button aria-pressed={night} onClick={() => chooseShift(true)}><Moon size={15} />Night shift</button>
+        <div className="shiftControl" role="group" aria-label={t("Tema cabinetului")}>
+          <button aria-pressed={!night} onClick={() => chooseShift(false)}><Sun size={15} />{t("Day shift")}</button>
+          <button aria-pressed={night} onClick={() => chooseShift(true)}><Moon size={15} />{t("Night shift")}</button>
         </div>
         <div className="sideFoot">
           <span className="doctorAvatar">{initials}</span>
@@ -409,12 +403,12 @@ function Clinic({ user }: { user: User }) {
             <b>{accountName}</b>
             {member.role && <small>{member.role}</small>}
           </div>
-          <button className="icon profileGear" aria-label="Editează profilul" title="Editează profilul" disabled={!loaded} onClick={editProfile}>
+          <button className="icon profileGear" aria-label={t("Editează profilul")} title={t("Editează profilul")} disabled={!loaded} onClick={editProfile}>
             <Settings size={18} />
           </button>
           <button
             className="icon"
-            aria-label="Deconectare"
+            aria-label={t("Deconectare")}
             onClick={() => signOut(auth)}
           >
             <LogOut size={17} />
@@ -425,25 +419,22 @@ function Clinic({ user }: { user: User }) {
         <div className="topbar">
           <button
             className="mobile icon"
-            aria-label="Meniu"
+            aria-label={t("Meniu")}
             onClick={() => toggle(!menu)}
           >
             <Menu />
           </button>
-          <span>
-            Cabinet medical <ChevronRight size={14} /> <b>{page}</b>
+          <span>{t("Cabinet medical ")}<ChevronRight size={14} /> <b>{t(page)}</b>
           </span>
           <small>
-            <span className="greenDot" /> {online ? "Cabinet online" : "Demo local"}
+            <span className="greenDot" /> {t(online ? "Cabinet online" : "Demo local")}
           </small>
         </div>
         <div className="content">
           {error ? (
-            <div className="panel details">
-              Acces refuzat sau conexiune indisponibilă.
-            </div>
+            <div className="panel details">{t("Acces refuzat sau conexiune indisponibilă.")}</div>
           ) : !loaded ? (
-            <p>Se încarcă fișele…</p>
+            <p>{t("Se încarcă fișele…")}</p>
           ) : page === "Calendar" ? (
             <Calendar data={data} act={act} open={open} />
           ) : page === "Fișă" && p ? (
@@ -460,33 +451,31 @@ function Clinic({ user }: { user: User }) {
             <>
               <div className="pageTitle">
                 <div>
-                  <div className="eyebrow">REGISTRU MEDICAL</div>
-                  <h1>Paciente</h1>
-                  <p>{data.patients.length} paciente în cabinet</p>
+                  <div className="eyebrow">{t("REGISTRU MEDICAL")}</div>
+                  <h1>{t("Paciente")}</h1>
+                  <p>{data.patients.length}{t(" paciente în cabinet")}</p>
                 </div>
                 <button className="primary" onClick={() => act.patientForm()}>
-                  <Plus size={16} />
-                  Adaugă pacientă
-                </button>
+                  <Plus size={16} />{t("Adaugă pacientă")}</button>
               </div>
               <div className="panel details">
                 <div className="toolbar">
                   <div className="inputIcon">
                     <Search />
                     <input
-                      placeholder="Caută după nume"
-                      aria-label="Caută după nume"
+                      placeholder={t("Caută după nume")}
+                      aria-label={t("Caută după nume")}
                       value={query}
                       onChange={(e) => search(e.target.value)}
                     />
                   </div>
                   <select
-                    aria-label="Filtrează fișele"
+                    aria-label={t("Filtrează fișele")}
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
                   >
                     {["Toate", "Active", "Încheiate", "Incomplete"].map((x) => (
-                      <option key={x}>{x}</option>
+                      <option key={x}>{t(x)}</option>
                     ))}
                   </select>
                 </div>
@@ -500,7 +489,7 @@ function Clinic({ user }: { user: User }) {
                     <span>
                       <b>{full(p)}</b>
                       <small>
-                        {age(p.birth, date)} ani ·{" "}
+                        {age(p.birth, date)}{t(" ani ·")}{" "}
                         {p.draft === "Da" ? "Ciornă" : "Fișă medicală"}
                       </small>
                     </span>
@@ -508,7 +497,7 @@ function Clinic({ user }: { user: User }) {
                   </button>
                 ))}
                 {!matches.length && (
-                  <p>Nicio pacientă pentru această căutare.</p>
+                  <p>{t("Nicio pacientă pentru această căutare.")}</p>
                 )}
               </div>
             </>
@@ -516,13 +505,11 @@ function Clinic({ user }: { user: User }) {
             <>
               <div className="pageTitle">
                 <div>
-                  <div className="eyebrow">CABINETUL MEU</div>
-                  <h1>Panou general</h1>
+                  <div className="eyebrow">{t("CABINETUL MEU")}</div>
+                  <h1>{t("Panou general")}</h1>
                 </div>
                 <button className="primary" onClick={() => act.patientForm()}>
-                  <Plus size={17} />
-                  Adaugă pacientă
-                </button>
+                  <Plus size={17} />{t("Adaugă pacientă")}</button>
               </div>
               <div className="welcome">
                 <div>
@@ -535,8 +522,7 @@ function Clinic({ user }: { user: User }) {
                       year: "numeric",
                     })}
                   </span>
-                  <h2>
-                    Bun venit, <em>{accountName}</em>
+                  <h2>{t("Bun venit, ")}<em>{accountName}</em>
                   </h2>
                   <p>
                     {agenda.length
@@ -566,7 +552,7 @@ function Clinic({ user }: { user: User }) {
                   ],
                 ].map(([I, l, n, f]: any, i) => (
                   <button
-                    key={l}
+                    key={t(l)}
                     onClick={() => {
                       if (f === "calendar") nav("Calendar");
                       else {
@@ -579,7 +565,7 @@ function Clinic({ user }: { user: User }) {
                       <I size={19} />
                     </span>
                     <strong>{n}</strong>
-                    <small>{l}</small>
+                    <small>{t(l)}</small>
                   </button>
                 ))}
               </div>
@@ -602,7 +588,7 @@ function Clinic({ user }: { user: User }) {
                         <span>
                           <b>{full(pat)}</b>
                           <small>
-                            {a.type} · VG {visitGA(a, g)}
+                            {a.type}{t(" · VG ")}{visitGA(a, g)}
                             {certainty(g) !== "Confirmată"
                               ? " · " + certainty(g)
                               : ""}
@@ -613,15 +599,13 @@ function Clinic({ user }: { user: User }) {
                     );
                   })}
                   {!agenda.length && (
-                    <p className="empty">Nicio programare astăzi.</p>
+                    <p className="empty">{t("Nicio programare astăzi.")}</p>
                   )}
                   <button
                     className="panelAction"
                     onClick={() => act.appointment()}
                   >
-                    <Plus size={15} />
-                    Adaugă programare
-                  </button>
+                    <Plus size={15} />{t("Adaugă programare")}</button>
                 </section>
                 <section className="panel">
                   {section("Paciente recente", <BookOpen />, () =>
@@ -636,7 +620,7 @@ function Clinic({ user }: { user: User }) {
                       {avatar(p)}
                       <span>
                         <b>{full(p)}</b>
-                        <small>{age(p.birth, date)} ani</small>
+                        <small>{age(p.birth, date)}{t(" ani")}</small>
                       </span>
                       <ChevronRight size={15} />
                     </button>
@@ -653,10 +637,11 @@ function Clinic({ user }: { user: User }) {
   );
 }
 function App() {
+  useLanguage();
   const [user, set] = useState<User | null | undefined>();
   useEffect(() => onAuthStateChanged(auth, set), []);
   return user === undefined ? (
-    <p>Se deschide cabinetul…</p>
+    <p>{t("Se deschide cabinetul…")}</p>
   ) : user ? (
     <Clinic key={user.uid} user={user} />
   ) : (

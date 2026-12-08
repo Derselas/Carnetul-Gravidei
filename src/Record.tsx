@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -61,10 +62,10 @@ function Chart({
   ]);
   return (
     <div className="chart">
-      <h4>{title}</h4>
+      <h4>{t(title)}</h4>
       {points.length ? (
         <>
-          <svg viewBox="0 0 300 75" role="img" aria-label={title}>
+          <svg viewBox="0 0 300 75" role="img" aria-label={t(title)}>
             <path d="M12 15H290 M12 38H290 M12 61H290" stroke="#e5dfea" />
             <polyline
               fill="none"
@@ -81,7 +82,7 @@ function Chart({
           </small>
         </>
       ) : (
-        <small>Fără măsurători înregistrate.</small>
+        <small>{t("Fără măsurători înregistrate.")}</small>
       )}
     </div>
   );
@@ -128,14 +129,14 @@ export function RecordView({
     due = dating(g),
     days = ga(due, date);
   const row = (k: string, v: string) => (
-    <p key={k}>
-      <strong>{k}</strong>　{v || "—"}
+    <p key={t(k)}>
+      <strong>{t(k)}</strong>　{v || "—"}
     </p>
   );
   const add = (l: string, fn: () => void) => (
     <button className="secondary small" onClick={fn}>
       <Plus size={15} />
-      {l}
+      {t(l)}
     </button>
   );
   const allergyText = [
@@ -157,10 +158,9 @@ export function RecordView({
   const vcard = (v: Row) => (
     <article className="entry" key={v.id}>
       <b>
-        {fmt(v.date)} · VG {v.ga} ({v.certainty})
-      </b>
+        {fmt(v.date)}{t(" · VG ")}{v.ga}{t(" (")}{v.certainty}{t(")")}</b>
       <small>
-        {age(p.birth, v.date)} ani la consultație · DPN consemnată {fmt(v.due)}
+        {age(p.birth, v.date)}{t(" ani la consultație · DPN consemnată ")}{fmt(v.due)}
         {due !== v.due ? " · VG recalculată " + ga(due, v.date) : ""}
       </small>
       {[
@@ -181,9 +181,7 @@ export function RecordView({
     return (
       <div className="export">
         <div className="toolbar noPrint">
-          <button className="secondary" onClick={() => preview(false)}>
-            Înapoi la fișă
-          </button>
+          <button className="secondary" onClick={() => preview(false)}>{t("Înapoi la fișă")}</button>
           <button
             className="primary"
             onClick={async () => {
@@ -197,22 +195,17 @@ export function RecordView({
               }
             }}
           >
-            <FileDown size={16} />
-            Descarcă PDF
-          </button>
+            <FileDown size={16} />{t("Descarcă PDF")}</button>
         </div>
         {exportError && (
-          <p role="alert">
-            Exportul a eșuat. Verifică disponibilitatea fontului local.
-          </p>
+          <p role="alert">{t("Exportul a eșuat. Verifică disponibilitatea fontului local.")}</p>
         )}
         <article className="paper">
-          <small>CARNETUL GRAVIDEI　 /　REZUMAT MEDICAL</small>
+          <small>{t("CARNETUL GRAVIDEI　 /　REZUMAT MEDICAL")}</small>
           <h1>{full(p)}</h1>
-          <p>
-            Data exportului {fmt(today())} · Născută la {fmt(p.birth)}
+          <p>{t("Data exportului ")}{fmt(today())}{t(" · Născută la ")}{fmt(p.birth)}
           </p>
-          <h2>Sarcină și datare</h2>
+          <h2>{t("Sarcină și datare")}</h2>
           {row("DPN estimată", fmt(due) + " · " + certainty(g))}
           {row("VG la " + fmt(date), days)}
           {g &&
@@ -223,27 +216,27 @@ export function RecordView({
                 .join(" · "),
             )}
           {g?.end && row("Rezultat", fmt(g.end) + " · " + g.result)}
-          <h2>Istoric și siguranță</h2>
+          <h2>{t("Istoric și siguranță")}</h2>
           <p>{history}</p>
           {prior.map((x) => (
             <p key={x.id}>
-              {x.year || fmt(x.end)} · {x.result} · {x.mode} {x.complications}
+              {x.year || fmt(x.end)}{t(" · ")}{x.result}{t(" · ")}{x.mode} {x.complications}
             </p>
           ))}
           {row("Alergii", allergyText)}
           {row("Medicație activă", active)}
           {row("Antecedente marcate", marked(p))}
-          <h2>Consultații și plan</h2>
+          <h2>{t("Consultații și plan")}</h2>
           {visits.length ? (
             visits.map(vcard)
           ) : (
-            <p>Fără consultații înregistrate.</p>
+            <p>{t("Fără consultații înregistrate.")}</p>
           )}
           {apps
             .filter((a) => a.status !== "Efectuată")
             .map((a) => (
               <p key={a.id}>
-                {fmt(a.date)} · {a.time} · {a.type} · {a.status} · VG{" "}
+                {fmt(a.date)}{t(" · ")}{a.time}{t(" · ")}{t(a.type)}{t(" · ")}{t(a.status)}{t(" · VG")}{" "}
                 {ga(due, a.date)}
               </p>
             ))}
@@ -252,32 +245,27 @@ export function RecordView({
     );
   return (
     <>
-      <button className="link" onClick={back}>
-        Paciente <ChevronRight size={14} /> Fișă medicală
-      </button>
+      <button className="link" onClick={back}>{t("Paciente ")}<ChevronRight size={14} />{t(" Fișă medicală")}</button>
       <div className="pageTitle">
         <div>
           <h1>{full(p)}</h1>
           <p>
-            {age(p.birth, date)} ani · Data nașterii {fmt(p.birth)}{" "}
+            {age(p.birth, date)}{t(" ani · Data nașterii ")}{fmt(p.birth)}{" "}
             {p.draft === "Da" ? " · Ciornă" : ""}
           </p>
         </div>
         <button className="secondary" onClick={() => preview(true)}>
-          <FileDown size={16} />
-          Rezumat PDF
-        </button>
+          <FileDown size={16} />{t("Rezumat PDF")}</button>
       </div>
       <div className="recordHero">
         <div>
-          <small>SARCINA SELECTATĂ</small>
+          <small>{t("SARCINA SELECTATĂ")}</small>
           <h2>{g ? "VG " + days : "Fără sarcină selectată"}</h2>
-          <p>
-            DPN {fmt(due)} · {certainty(g)}
+          <p>{t("DPN ")}{fmt(due)}{t(" · ")}{t(certainty(g))}
           </p>
         </div>
         <div>
-          <small>URMĂTORUL CONTROL</small>
+          <small>{t("URMĂTORUL CONTROL")}</small>
           <h3>{next ? fmt(next.date) + " · " + next.time : "Neprogramat"}</h3>
           <span>{history}</span>
         </div>
@@ -292,10 +280,10 @@ export function RecordView({
             marked(p) || "Niciun antecedent marcat",
           ],
         ].map(([I, label, val]: any) => (
-          <div key={label}>
+          <div key={t(label)}>
             <I size={18} />
             <span>
-              <b>{label}</b>
+              <b>{t(label)}</b>
               {val}
             </span>
           </div>
@@ -305,33 +293,31 @@ export function RecordView({
         {["Sarcină", "Fișa pacientei", "Consultații"].map((x) => (
           <button
             className={x === tab ? "sel" : ""}
-            key={x}
+            key={t(x)}
             onClick={() => setTab(x)}
           >
-            {x}
+            {t(x)}
           </button>
         ))}
       </div>
       {tab === "Fișa pacientei" ? (
         <div className="panel details">
           <header>
-            <h2>Date personale</h2>
+            <h2>{t("Date personale")}</h2>
             <button className="link" onClick={() => act.patientForm(p)}>
-              <Pencil size={14} />
-              Editează
-            </button>
+              <Pencil size={14} />{t("Editează")}</button>
           </header>
           {row("Telefon", p.phone)}
           {row("E-mail", p.email)}
           <header>
-            <h2>Alergii</h2>
+            <h2>{t("Alergii")}</h2>
             {add("Alergie", () => act.detail(p, "allergies"))}
           </header>
           <button
             className="link"
             onClick={() => act.profile(p, "Verificare alergii")}
           >
-            {p.allergy} · verificat {fmt(p.checked)} <Pencil size={13} />
+            {p.allergy}{t(" · verificat ")}{fmt(p.checked)} <Pencil size={13} />
           </button>
           {all.map((x) => (
             <button
@@ -344,14 +330,13 @@ export function RecordView({
             </button>
           ))}
           <header>
-            <h2>Medicație și suplimente</h2>
+            <h2>{t("Medicație și suplimente")}</h2>
             {add("Medicație", () => act.detail(p, "medication"))}
           </header>
           <button
             className="link"
             onClick={() => act.profile(p, "Revizuire medicație")}
-          >
-            Ultima revizuire · {fmt(p.reviewed)} <Pencil size={13} />
+          >{t("Ultima revizuire · ")}{fmt(p.reviewed)} <Pencil size={13} />
           </button>
           {["Activă", "Oprită"].map((s) => (
             <section key={s}>
@@ -371,13 +356,11 @@ export function RecordView({
             </section>
           ))}
           <header>
-            <h2>Antecedente</h2>
+            <h2>{t("Antecedente")}</h2>
             <button
               className="link"
               onClick={() => act.profile(p, "Antecedente")}
-            >
-              Editează
-            </button>
+            >{t("Editează")}</button>
           </header>
           {[
             ["Medicale", p.medical],
@@ -387,7 +370,7 @@ export function RecordView({
             ["Grupă și Rh", [p.blood, p.rh].filter(Boolean).join(" ")],
           ].map(([k, v]) => row(k, v))}
           <header>
-            <h2>Istoric obstetrical</h2>
+            <h2>{t("Istoric obstetrical")}</h2>
             {add("Antecedent", () => act.detail(p, "obstetric"))}
           </header>
           <p>{history}</p>
@@ -414,27 +397,26 @@ export function RecordView({
             .filter((x) => x.end)
             .map((x) => (
               <button className="lineBtn" key={x.id} onClick={() => { select(x.id); setTab("Sarcină"); }}>
-                {fmt(x.end)} · {x.result} · {x.mode} · Deschide sarcina încheiată
-              </button>
+                {fmt(x.end)}{t(" · ")}{x.result}{t(" · ")}{x.mode}{t(" · Deschide sarcina încheiată")}</button>
             ))}
         </div>
       ) : (
         <>
           <div className="toolbar">
             <select
-              aria-label="Selectează sarcina"
+              aria-label={t("Selectează sarcina")}
               value={g?.id || ""}
               onChange={(e) => select(e.target.value)}
             >
-              {!g && <option>Fără sarcină</option>}
+              {!g && <option>{t("Fără sarcină")}</option>}
               {pregnancies.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.status} · DPN {fmt(dating(x))} · {x.id.slice(0, 6)}
+                  {t(x.status)}{t(" · DPN ")}{fmt(dating(x))}{t(" · ")}{x.id.slice(0, 6)}
                 </option>
               ))}
             </select>
             {add("Adaugă sarcină", () => act.preg(p))}
-            {g && <button className="link" onClick={() => act.deletePreg(p, g)}>Șterge sarcina</button>}
+            {g && <button className="link" onClick={() => act.deletePreg(p, g)}>{t("Șterge sarcina")}</button>}
           </div>
           {g && (
             <>
@@ -442,17 +424,12 @@ export function RecordView({
                 <div className="panel details">
                   <header>
                     <h2>
-                      <HeartPulse />
-                      Datarea sarcinii
-                    </h2>
+                      <HeartPulse />{t("Datarea sarcinii")}</h2>
                     {g.status === "Activă" && (
-                      <button className="link" onClick={() => act.preg(p, g)}>
-                        Editează datarea
-                      </button>
+                      <button className="link" onClick={() => act.preg(p, g)}>{t("Editează datarea")}</button>
                     )}
                   </header>
-                  <label className="inlineLabel">
-                    VG la data de{" "}
+                  <label className="inlineLabel">{t("VG la data de")}{" "}
                     <input
                       type="date"
                       value={date}
@@ -483,10 +460,10 @@ export function RecordView({
                   {row("Număr de feți", g.fetuses)}
                   {g.revisions?.length > 0 && (
                     <section>
-                      <h4>Istoricul DPN</h4>
+                      <h4>{t("Istoricul DPN")}</h4>
                       {g.revisions.map((rev: any, i: number) => (
                         <p key={i}>
-                          {fmt(rev.date)} · {fmt(rev.old)} → {fmt(rev.next)} ·{" "}
+                          {fmt(rev.date)}{t(" · ")}{fmt(rev.old)}{t(" → ")}{fmt(rev.next)}{t(" ·")}{" "}
                           {rev.reason}
                         </p>
                       ))}
@@ -494,9 +471,7 @@ export function RecordView({
                   )}
                   <header>
                     <h2>
-                      <Activity />
-                      Evoluția sarcinii
-                    </h2>
+                      <Activity />{t("Evoluția sarcinii")}</h2>
                   </header>
                   <div className="trimesters">
                     {["I", "II", "III"].map((x, i) => (
@@ -511,19 +486,18 @@ export function RecordView({
                             ? "current"
                             : ""
                         }
-                        key={x}
-                      >
-                        Trimestrul {x}
+                        key={t(x)}
+                      >{t("Trimestrul ")}{t(x)}
                       </span>
                     ))}
                   </div>
                   <p>
-                    {g.end ? "La încheiere" : "Astăzi"} · VG{" "}
-                    {ga(due, g.end || today())} · {certainty(g)}
+                    {t(g.end ? "La încheiere" : "Astăzi")}{t(" · VG")}{" "}
+                    {ga(due, g.end || today())}{t(" · ")}{t(certainty(g))}
                   </p>
                   <div className="charts">
-                    {(!g.fetuses || g.fetuses === "1") && <Chart visits={visits} field="fetal" title="Greutate fetală estimată (g)" />}
-                    <Chart visits={visits} field="weight" title="Greutate maternă (kg)" />
+                    {(!g.fetuses || g.fetuses === "1") && <Chart visits={visits} field="fetal" title={t("Greutate fetală estimată (g)")} />}
+                    <Chart visits={visits} field="weight" title={t("Greutate maternă (kg)")} />
                   </div>
                   {[
                     ...apps.filter((a) => a.status !== "Efectuată"),
@@ -539,81 +513,73 @@ export function RecordView({
                     .sort(byDate)
                     .map((a) => (
                       <p className="timeline" key={a.id}>
-                        {fmt(a.date)} · {a.type} · {a.status} · VG{" "}
+                        {fmt(a.date)}{t(" · ")}{t(a.type)}{t(" · ")}{t(a.status)}{t(" · VG")}{" "}
                         {a.status === "Efectuată" ? a.ga : ga(due, a.date)}
-                        {a.fetal && <> · Greutate fetală estimată {a.fetal} g</>}
-                        {a.notes && <> · {a.notes}</>}
+                        {a.fetal && <>{t(" · Greutate fetală estimată ")}{a.fetal}{t(" g")}</>}
+                        {a.notes && <>{t(" · ")}{a.notes}</>}
                       </p>
                     ))}
-                  <p>DPN estimată · {fmt(due)}</p>
+                  <p>{t("DPN estimată · ")}{fmt(due)}</p>
                   {g.end ? (
                     <p>
-                      <Check size={16} /> {fmt(g.end)} · {g.result} · {g.mode}
+                      <Check size={16} /> {fmt(g.end)}{t(" · ")}{g.result}{t(" · ")}{g.mode}
                     </p>
                   ) : (
                     <button
                       className="secondary"
                       onClick={() => act.closePreg(p, g)}
-                    >
-                      Încheie sarcina
-                    </button>
+                    >{t("Încheie sarcina")}</button>
                   )}
                 </div>
               ) : (
                 <div className="panel details">
                   <header>
                     <h2>
-                      <CalendarDays />
-                      Consultații
-                    </h2>
+                      <CalendarDays />{t("Consultații")}</h2>
                     {g.status === "Activă" &&
                       add("Consultație", () => act.consult(g, p))}
                   </header>
                   {visits.map(vcard)}
-                  {!visits.length && <p>Fără consultații înregistrate.</p>}
+                  {!visits.length && <p>{t("Fără consultații înregistrate.")}</p>}
                   <div className="charts">
                     <Chart
                       visits={visits}
                       field="weight"
-                      title="Greutate maternă (kg)"
+                      title={t("Greutate maternă (kg)")}
                     />
                     {(!g.fetuses || g.fetuses === "1") && (
                       <Chart
                         visits={visits}
                         field="fetal"
-                        title="Greutate fetală estimată (g)"
+                        title={t("Greutate fetală estimată (g)")}
                       />
                     )}
                   </div>
                   <header>
-                    <h2>Programări</h2>
+                    <h2>{t("Programări")}</h2>
                     {g.status === "Activă" &&
                       add("Programare", () => act.appointment(g))}
                   </header>
                   {apps.map((a) => (
                     <div className="entry" key={a.id}>
                       <p>
-                        {fmt(a.date)} · {a.time} · {a.type} · {a.status} · VG{" "}
+                        {fmt(a.date)}{t(" · ")}{a.time}{t(" · ")}{t(a.type)}{t(" · ")}{t(a.status)}{t(" · VG")}{" "}
                         {a.status === "Efectuată" ? a.ga : ga(due, a.date)}
-                        {a.fetal && <> · Greutate fetală estimată {a.fetal} g</>}
-                        {a.notes && <> · {a.notes}</>}
+                        {a.fetal && <>{t(" · Greutate fetală estimată ")}{a.fetal}{t(" g")}</>}
+                        {a.notes && <>{t(" · ")}{a.notes}</>}
                       </p>
                       {a.status !== "Efectuată" && (
                         <>
                           <button
                             className="link"
                             onClick={() => act.appointment(g, a)}
-                          >
-                            Modifică programarea
-                          </button>
+                          >{t("Modifică programarea")}</button>
                           {a.status === "Programată" &&
                             g.status === "Activă" && (
                               <button
                                 className="link"
                                 onClick={() => act.consult(g, p, a)}
-                              >
-                                Înregistrează consultația
-                              </button>
+                              >{t("Înregistrează consultația")}</button>
                             )}
                         </>
                       )}

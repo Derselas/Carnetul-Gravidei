@@ -13,9 +13,10 @@ service cloud.firestore {
     function validText(value) { return value is string && value.size() > 0 && value.size() <= 120; }
     allow get: if owner(c) && uid == request.auth.uid;
     allow create, update: if owner(c) && uid == request.auth.uid
-      && request.resource.data.keys().hasOnly(['last', 'first', 'role'])
+      && request.resource.data.keys().hasOnly(['last', 'first', 'role', 'language'])
       && validText(request.resource.data.last) && validText(request.resource.data.first)
-      && validText(request.resource.data.role);
+      && validText(request.resource.data.role)
+      && (!('language' in request.resource.data) || request.resource.data.language in ['Română','English','Magyar']);
    }
    function clinical(k) { return k in ['patients','pregnancies','obstetric','allergies','medication','visits','appointments']; }
    function linked(k,id) {

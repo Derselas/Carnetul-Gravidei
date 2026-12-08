@@ -51,6 +51,9 @@ try {
   await setDoc(profileDoc, { ...profile, first: "Maria" });
   assert.equal((await getDoc(profileDoc)).get("first"), "Maria");
   await assert.rejects(setDoc(doc(db, "clinics/user-medic-demo/members/medic-demo"), profile), { code: "permission-denied" });
+  await setDoc(profileDoc, { ...profile, language: "English" });
+  assert.equal((await getDoc(profileDoc)).get("language"), "English");
+  await assert.rejects(setDoc(profileDoc, { ...profile, language: "invalid" }), { code: "permission-denied" });
   const personalPatients = collection(db, "clinics", "user-" + createdUid, "patients");
   assert.ok((await getDocs(personalPatients)).empty);
   assert.equal((await getDoc(doc(db, "clinics", "cabinet", "members", createdUid))).exists(), false);
