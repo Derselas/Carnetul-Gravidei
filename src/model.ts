@@ -35,8 +35,6 @@ export function dating(p: Row | undefined) {
 }
 export const defaultCalendarColor = "#785988";
 export function pregnancyPeriod(g: Row, currentDate: string) {
-  if (g.due && g.lmp && (day(g.due) <= day(g.lmp) || day(g.due) - day(g.lmp) > maxPregnancyDays))
-    throw Error("Intervalul dintre DUM și DPN este nevalid. Verifică datarea.");
   const due = dating(g);
   if (!due) return;
   const start = shift(due, -280);
