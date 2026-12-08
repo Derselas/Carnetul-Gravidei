@@ -5,7 +5,7 @@ const args = [
   "--project",
   "demo-carnet",
   "--only",
-  "auth,firestore,storage",
+  "auth,firestore",
   "--export-on-exit=.demo-state",
 ];
 if (existsSync(".demo-state/firebase-export-metadata.json"))

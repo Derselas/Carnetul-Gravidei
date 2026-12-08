@@ -362,7 +362,7 @@ Durata depășește 42 săptămâni și 6 zile. Verifică datarea și data real�
 Autentifică-te pentru a deschide cabinetul.|Sign in to open your practice.|A rendelő megnyitásához jelentkezz be.
 Modificarea necesită autentificare și motiv.|This change requires authentication and a reason.|A módosításhoz bejelentkezés és indoklás szükséges.
 Fișa s-a modificat. Redeschide formularul.|The record has changed. Reopen the form.|Az adatlap módosult. Nyisd meg újra az űrlapot.
-CARNETUL GRAVIDEI / REZUMAT MEDICAL|PREGNANCY RECORD / MEDICAL SUMMARY|TERHESSÉGI ADATLAP / ORVOSI ÖSSZEFOGLALÓ
+CronoBebe · REZUMAT MEDICAL|CronoBebe · MEDICAL SUMMARY|CronoBebe · ORVOSI ÖSSZEFOGLALÓ
 Laborator|Laboratory|Labor
 Plan|Plan|Terv
 

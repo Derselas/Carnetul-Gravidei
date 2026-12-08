@@ -9,7 +9,6 @@ export const entities = [
   "visits",
   "appointments",
   "checklist",
-  "documents",
 ] as const;
 export type Entity = (typeof entities)[number];
 export type Data = Record<Entity, Row[]>;
@@ -22,7 +21,6 @@ export const empty: Data = {
   visits: [],
   appointments: [],
   checklist: [],
-  documents: [],
 };
 export const today = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Bucharest" }).format(

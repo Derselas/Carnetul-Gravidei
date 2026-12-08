@@ -52,11 +52,8 @@ try {
   await fill("Circumferință craniană (mm)", "180"); await fill("Circumferință abdominală (mm)", "160");
   await fill("Lungimea femurului (mm)", "35"); await submit();
   await page.getByText("180", { exact: false }).first().waitFor();
-  const fileInput = page.locator('input[type="file"]');
-  await fileInput.setInputFiles({ name: "test.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF") });
-  await page.getByText("Document încărcat.", { exact: true }).waitFor();
-  const download = page.waitForEvent("download");
-  await click("test.pdf"); await download;
+  assert.equal(await page.locator('input[type="file"]').count(), 0);
+  assert.equal(await page.getByRole("heading", { name: "Dosar de documente", exact: true }).count(), 0);
   await page.getByLabel("UID coleg", { exact: true }).fill(peer);
   await page.getByLabel("Acces până la (ora locală)", { exact: true }).fill(due + "T12:00");
   await click("Acordă acces"); await page.getByText("Acces acordat.", { exact: true }).waitFor();
@@ -80,8 +77,7 @@ try {
   const restored = await admin.doc("clinics/" + clinic + "/pregnancies/" + pregnancy).get();
   assert.equal(restored.get("deleted"), false);
   assert.equal((await admin.collection("clinics/" + clinic + "/visits").get()).size, 1);
-  assert.equal((await admin.collection("clinics/" + clinic + "/documents").get()).size, 1);
-  console.log("Checklist, birth plan, templates, biometrics, document upload/download, sharing UI and recovery passed.");
+  console.log("Checklist, birth plan, templates, biometrics, document storage paused, sharing UI and recovery passed.");
 } finally {
   await browser.close();
   const shares = await admin.collection("shares").where("clinic", "==", clinic).get();

@@ -236,7 +236,7 @@ export function RecordView({
           <p role="alert">{t("Exportul a eșuat. Verifică disponibilitatea fontului local.")}</p>
         )}
         <article className="paper">
-          <small>{t("CARNETUL GRAVIDEI　 /　REZUMAT MEDICAL")}</small>
+          <small>{t("CronoBebe · REZUMAT MEDICAL")}</small>
           <h1>{full(p)}</h1>
           <p>{t("Data exportului ")}{fmt(today())}{t(" · Născută la ")}{fmt(p.birth)}
           </p>

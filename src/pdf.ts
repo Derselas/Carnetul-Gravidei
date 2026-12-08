@@ -41,7 +41,7 @@ export async function makePdf(paper: HTMLElement) {
     pdf.setPage(i);
     pdf.setFontSize(8);
     pdf.setTextColor("#777078");
-    pdf.text("Carnetul gravidei", 18, 287);
+    pdf.text("CronoBebe", 18, 287);
     pdf.text(i + " / " + pdf.getNumberOfPages(), 192, 287, { align: "right" });
   }
   pdf.save("rezumat-medical.pdf");

@@ -83,8 +83,8 @@ function Login() {
               <i>{t("✧")}</i>
               <span>{t("GINECOLOGIE")}</span>
             </div>
-            <div className="coverTitle">{t("Carnetul")}<br />
-              <em>{t("gravidei")}</em>
+            <div className="coverTitle">Crono<br />
+              <em>Bebe</em>
             </div>
             <div className="ornament">{t("✧")}</div>
             <Botanical />
@@ -297,7 +297,7 @@ function Clinic({ user }: { user: User }) {
                 if (seen.size === entities.length) load(true);
               },
               error => {
-                if ((k === "checklist" || k === "documents") && error.code === "permission-denied") {
+                if (k === "checklist" && error.code === "permission-denied") {
                   setCareAvailable(false);
                   seen.add(k);
                   if (seen.size === entities.length) load(true);

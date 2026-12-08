@@ -136,7 +136,7 @@ function SharedRecord({ grant }: { grant: Row }) {
         {editable && <button className="link" onClick={() => act.morphology(v)}>{t("Completează morfologia fetală")}</button>}
       </article>)}
     </>}
-    <CareTools patient={patient} pregnancy={g} data={data} show={show} saveChanges={scopedSave} clinic={grant.clinic} readOnly={!editable} />
+    <CareTools patient={patient} pregnancy={g} data={data} show={show} saveChanges={scopedSave} readOnly={!editable} />
     {form && <Form spec={form} close={() => show(null)} />}
   </div>;
 }

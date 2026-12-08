@@ -1,4 +1,4 @@
-# Carnetul gravidei
+# CronoBebe
 
 Demo local pentru un cabinet de obstetrică și ginecologie, în limba română. Folosește React, TypeScript, Firebase Authentication și Firestore din Firebase Emulator Suite. Include un medic și opt paciente fictive. Toate fonturile și ilustrațiile sunt locale.
 
@@ -83,6 +83,6 @@ Fișa pacientei include un checklist configurabil pe sarcină și planul de naș
 
 Publică firestore.rules după actualizare. Noile colecții sunt checklist și documents în cabinetul utilizatorului, templates pentru șabloane și shares la rădăcină pentru permisiunile individuale. Partajarea cere UID-ul exact al colegului (afișat în profil), o dată de expirare și dreptul read sau edit. Colegul deschide fișa din Paciente → Fișe primite de la colegi. Accesul expiră conform timpului serverului și poate fi revocat de proprietar. Ștergerea și recuperarea sunt rezervate proprietarului.
 
-Pentru încărcarea documentelor activează Firebase Storage și configurează bucketul real. Firebase poate solicita planul Blaze pentru Storage. Definește VITE_FIREBASE_STORAGE_BUCKET la build cu numele bucketului din Firebase Console, fără gs://. Implicit se folosește carnetul-gravidei.firebasestorage.app în versiunea publicată. Publică storage.rules și acordă accesul interservicii Firestore solicitat de Firebase la publicarea regulilor Storage. Pentru descărcări prin SDK configurează CORS pe bucket, dacă este necesar, folosind storage-cors.json dintr-un cont administrativ autorizat. Documentele au maximum 15 MB, PDF, JPEG, PNG sau WebP și se descarcă prin cereri autentificate.
+Stocarea documentelor este pusă pe pauză. Încărcarea, descărcarea și citirea metadatelor documentelor sunt scoase din aplicație. Configurația Storage rămâne disponibilă în istoricul proiectului pentru o eventuală reactivare. Datele deja existente în servicii rămân păstrate.
 
-Validare locală cu Node 24, Java 21 și Chromium: npm run emulators (auth, firestore, storage), npm run seed, npm run dev, apoi npm run test:care. Testele folosesc exclusiv emulatoarele și conturi/fișe fictive și verifică inclusiv accesul read/edit, expirarea și revocarea. Fișierele create anterior publicării Storage și datele serviciului real nu sunt accesate de aceste teste.
+Validare locală cu Node 24, Java 21 și Chromium: npm run emulators (auth, firestore), npm run seed, npm run dev, apoi npm run test:care. Testele folosesc exclusiv emulatoarele și conturi/fișe fictive și verifică inclusiv accesul read/edit, expirarea și revocarea. Fișierele create anterior publicării Storage și datele serviciului real nu sunt accesate de aceste teste.
