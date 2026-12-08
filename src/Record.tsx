@@ -67,15 +67,15 @@ function Chart({
       {points.length ? (
         <>
           <svg viewBox="0 0 300 75" role="img" aria-label={t(title)}>
-            <path d="M12 15H290 M12 38H290 M12 61H290" stroke="#e5dfea" />
+            <path d="M12 15H290 M12 38H290 M12 61H290" stroke="#d8e3e9" />
             <polyline
               fill="none"
-              stroke="#865b98"
+              stroke="#527d9d"
               strokeWidth="2"
               points={coords.map((a) => a.join(",")).join(" ")}
             />
             {coords.map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r="3" fill="#795287" />
+              <circle key={i} cx={x} cy={y} r="3" fill="#30496e" />
             ))}
           </svg>
           <small>

@@ -1,13 +1,8 @@
 import { useEffect, useRef } from "react";
-import { BookHeart } from "lucide-react";
 export function Brand() {
   return (
-    <div className="brand">
-      <i>
-        <BookHeart size={25} strokeWidth={1.6} />
-      </i>
-      <strong>Crono<span>Bebe</span>
-      </strong>
+    <div className="brand brandLogo">
+      <img src={import.meta.env.BASE_URL + "CronoBebe.jpeg"} alt="CronoBebe" width="2048" height="2048" />
     </div>
   );
 }

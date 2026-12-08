@@ -22,7 +22,7 @@ export async function makePdf(paper: HTMLElement) {
       y += 4;
     }
     pdf.setFontSize(size);
-    pdf.setTextColor(heading ? "#634473" : "#322c34");
+    pdf.setTextColor(heading ? "#30496e" : "#293d5c");
     const lines = pdf.splitTextToSize(
       (el.textContent || "").replace(/\s+/g, " ").trim(),
       174,

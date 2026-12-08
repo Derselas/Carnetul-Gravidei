@@ -76,24 +76,6 @@ function Login() {
     <main className="login">
       <div className="loginArt">
         <Brand />
-        <div className="cover">
-          <div className="coverFrame">
-            <div className="coverLabel">
-              <span>{t("OBSTETRICĂ")}</span>
-              <i>{t("✧")}</i>
-              <span>{t("GINECOLOGIE")}</span>
-            </div>
-            <div className="coverTitle">Crono<br />
-              <em>Bebe</em>
-            </div>
-            <div className="ornament">{t("✧")}</div>
-            <Botanical />
-            <div className="coverFoot">{t("CABINET MEDICAL PRIVAT")}</div>
-          </div>
-        </div>
-        <div className="artFoot">
-          <span>{t("Medicină maternală")}</span>
-          <i />{t("Fișă digitală")}</div>
       </div>
       <section className="loginContent">
         <div className="loginForm">

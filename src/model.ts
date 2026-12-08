@@ -36,7 +36,7 @@ export const ga = (due: string, date: string) => {
 export function dating(p: Row | undefined) {
   return p?.due || (p?.lmp ? shift(p.lmp, 280) : "");
 }
-export const defaultCalendarColor = "#785988";
+export const defaultCalendarColor = "#527d9d";
 export function pregnancyPeriod(g: Row, currentDate: string) {
   const due = dating(g);
   if (!due) return;
