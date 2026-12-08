@@ -1,5 +1,5 @@
 import { t } from "./i18n";
-import { defaultCalendarColor, validatePregnancy } from "./model";
+import { defaultCalendarColor, validatePregnancy, bloodPressure } from "./model";
 import {
   today,
   dating,
@@ -15,6 +15,8 @@ import {
 import { id, save, type Change } from "./store";
 import {
   background,
+  clinicalProfile,
+  morphologyFields,
   demographics,
   datingFields,
   obstFields,
@@ -171,7 +173,9 @@ export function actions(
   }
   function profile(p: Row, which: string) {
     const fields: Field[] =
-      which === "Antecedente"
+      which === "Profil clinic"
+        ? clinicalProfile
+        : which === "Antecedente"
         ? background
         : which === "Revizuire medicație"
           ? [["reviewed", "Ultima revizuire", "date!"]]
@@ -197,7 +201,26 @@ export function actions(
           !data.allergies.some((a) => a.patient === p.id)
         )
           throw Error("Adaugă mai întâi substanța documentată.");
+        if (which === "Profil clinic") {
+          if (v.ogttDate > today()) throw Error("Data testului nu poate fi în viitor.");
+          const glucose = [v.ogttFasting, v.ogttOneHour, v.ogttTwoHours].filter(value => value !== "");
+          if (glucose.some(value => !Number.isFinite(Number(value)) || Number(value) <= 0))
+            throw Error("Valorile glicemiei trebuie să fie numere pozitive.");
+          if (glucose.length && !v.ogttUnit) throw Error("Selectează unitatea valorilor glicemiei.");
+        }
         await save([write("patients", clean(v), p)], r);
+      },
+    });
+  }
+  function morphology(v: Row) {
+    show({
+      title: "Completează morfologia fetală",
+      fields: morphologyFields,
+      initial: v,
+      reason: true,
+      submit: async (value, reason) => {
+        if (value.morphologyDate > today()) throw Error("Data morfologiei nu poate fi în viitor.");
+        await save([write("visits", { ...v, morphology: value.morphology, morphologyDate: value.morphologyDate }, v)], reason);
       },
     });
   }
@@ -326,6 +349,8 @@ export function actions(
           throw Error("Verifică data și ora vizitei următoare.");
         if (v.fetal && (!Number.isFinite(Number(v.fetal)) || Number(v.fetal) <= 0))
           throw Error("Greutatea fetală estimată trebuie să fie un număr pozitiv, în grame.");
+        if (v.bp && !bloodPressure(v.bp)) throw Error("Introdu tensiunea în format sistolică/diastolică, de exemplu 120/80.");
+        if (v.morphologyDate > today()) throw Error("Data morfologiei nu poate fi în viitor.");
         const snapshot = {
           date: v.date,
           pregnancy: g.id,
@@ -374,6 +399,7 @@ export function actions(
     detail,
     profile,
     closePreg,
+    morphology,
     deletePreg,
     appointment,
     consult,

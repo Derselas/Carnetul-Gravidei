@@ -14,6 +14,7 @@ import {
   Activity,
 } from "lucide-react";
 import {
+  bloodPressure,
   age,
   dating,
   certainty,
@@ -86,6 +87,33 @@ function Chart({
       )}
     </div>
   );
+}
+function BloodPressureChart({ visits }: { visits: Row[] }) {
+  const readings = visits.slice().sort(byDate).flatMap(v => {
+    const pressure = bloodPressure(String(v.bp || ""));
+    return pressure ? [{ ...pressure, date: v.date, id: v.id }] : [];
+  });
+  const title = "Evoluția tensiunii arteriale (mmHg)";
+  if (!readings.length) return <section className="chart"><h4>{t(title)}</h4><p>{t("Fără măsurători înregistrate.")}</p></section>;
+  const values = readings.flatMap(r => [r.systolic, r.diastolic]);
+  const min = Math.min(...values) - 5, max = Math.max(...values) + 5;
+  const first = Date.parse(readings[0].date), span = Date.parse(readings.at(-1)!.date) - first || 1;
+  const x = (date: string) => 35 + (Date.parse(date) - first) / span * 290;
+  const y = (value: number) => 110 - (value - min) / (max - min) * 90;
+  return <section className="chart">
+    <h4>{t(title)}</h4>
+    <svg viewBox="0 0 350 145" role="img" aria-label={t(title)}>
+      {[min, (min + max) / 2, max].map(v => <g key={v}><text x="0" y={y(v) + 3} fontSize="10" fill="currentColor">{Math.round(v)}</text><path d={`M30 ${y(v)} H335`} stroke="#b0a4b4" strokeWidth=".5" /></g>)}
+      {(["systolic", "diastolic"] as const).map((field, i) => <g key={field}>
+        <polyline fill="none" stroke={i ? "#488c9b" : "#b96e88"} strokeWidth="2" points={readings.map(r => [x(r.date), y(r[field])].join(",")).join(" ")} />
+        {readings.map(r => <circle key={r.id} cx={x(r.date)} cy={y(r[field])} r="3" fill={i ? "#488c9b" : "#b96e88"} />)}
+      </g>)}
+      <text x="30" y="137" fontSize="10" fill="currentColor">{fmt(readings[0].date)}</text>
+      {readings.length > 1 && <text x="335" y="137" textAnchor="end" fontSize="10" fill="currentColor">{fmt(readings.at(-1)!.date)}</text>}
+    </svg>
+    <p>{t("Sistolică")} · <span style={{color:"#b96e88"}}>━</span>　{t("Diastolică")} · <span style={{color:"#488c9b"}}>━</span></p>
+    {readings.map(r => <p key={r.id}>{fmt(r.date)} · {r.systolic}/{r.diastolic} mmHg</p>)}
+  </section>;
 }
 export function RecordView({
   p,
@@ -168,6 +196,8 @@ export function RecordView({
         ["TA (mmHg)", v.bp],
         ["Greutate maternă (kg)", v.weight],
         ["Greutate fetală estimată (g)", v.fetal],
+        ["Morfologie fetală (rezultat și sursă)", v.morphology],
+        ["Data morfologiei fetale", v.morphologyDate && fmt(v.morphologyDate)],
         ["Laborator", v.labs],
         ["Ecografie", v.ultrasound],
         ["Plan", v.plan],
@@ -175,6 +205,7 @@ export function RecordView({
       ]
         .filter((x) => x[1])
         .map(([k, val]) => row(k, val))}
+      {!pdf && <button className="link" onClick={() => act.morphology(v)}>{t("Completează morfologia fetală")}</button>}
     </article>
   );
   if (pdf)
@@ -216,6 +247,14 @@ export function RecordView({
                 .join(" · "),
             )}
           {g?.end && row("Rezultat", fmt(g.end) + " · " + t(g.result || ""))}
+          <h2>{t("Profil clinic")}</h2>
+          {row("Grupă și Rh", [p.blood, t(p.rh || "")].filter(Boolean).join(" "))}
+          {row("Trombofilie asociată", p.thrombophilia)}
+          {row("Data testului de toleranță la glucoză", p.ogttDate && fmt(p.ogttDate))}
+          {row("Glicemie à jeun", [p.ogttFasting, p.ogttFasting && p.ogttUnit].filter(Boolean).join(" "))}
+          {row("Glicemie la 1 oră", [p.ogttOneHour, p.ogttOneHour && p.ogttUnit].filter(Boolean).join(" "))}
+          {row("Glicemie la 2 ore", [p.ogttTwoHours, p.ogttTwoHours && p.ogttUnit].filter(Boolean).join(" "))}
+          {row("Rezultat și sursa testului de toleranță la glucoză", p.ogttNotes)}
           <h2>{t("Istoric și siguranță")}</h2>
           <p>{history}</p>
           {prior.map((x) => (
@@ -309,6 +348,17 @@ export function RecordView({
           </header>
           {row("Telefon", p.phone)}
           {row("E-mail", p.email)}
+          <header>
+            <h2>{t("Profil clinic")}</h2>
+            <button className="link" onClick={() => act.profile(p, "Profil clinic")}>{t("Editează")}</button>
+          </header>
+          {row("Grupă și Rh", [p.blood, t(p.rh || "")].filter(Boolean).join(" "))}
+          {row("Trombofilie asociată", p.thrombophilia)}
+          {row("Data testului de toleranță la glucoză", p.ogttDate && fmt(p.ogttDate))}
+          {row("Glicemie à jeun", [p.ogttFasting, p.ogttFasting && p.ogttUnit].filter(Boolean).join(" "))}
+          {row("Glicemie la 1 oră", [p.ogttOneHour, p.ogttOneHour && p.ogttUnit].filter(Boolean).join(" "))}
+          {row("Glicemie la 2 ore", [p.ogttTwoHours, p.ogttTwoHours && p.ogttUnit].filter(Boolean).join(" "))}
+          {row("Rezultat și sursa testului de toleranță la glucoză", p.ogttNotes)}
           <header>
             <h2>{t("Alergii")}</h2>
             {add("Alergie", () => act.detail(p, "allergies"))}
@@ -495,6 +545,7 @@ export function RecordView({
                     {t(g.end ? "La încheiere" : "Astăzi")}{t(" · VG")}{" "}
                     {ga(due, g.end || today())}{t(" · ")}{t(certainty(g))}
                   </p>
+                  <BloodPressureChart visits={visits} />
                   <div className="charts">
                     {(!g.fetuses || g.fetuses === "1") && <Chart visits={visits} field="fetal" title={t("Greutate fetală estimată (g)")} />}
                     <Chart visits={visits} field="weight" title={t("Greutate maternă (kg)")} />
@@ -541,6 +592,7 @@ export function RecordView({
                   </header>
                   {visits.map(vcard)}
                   {!visits.length && <p>{t("Fără consultații înregistrate.")}</p>}
+                  <BloodPressureChart visits={visits} />
                   <div className="charts">
                     <Chart
                       visits={visits}

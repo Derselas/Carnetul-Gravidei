@@ -120,3 +120,11 @@ export function validatePregnancy(g: Row, currentDate = today()) {
   if (day(end) - day(start) > maxPregnancyDays)
     throw Error("Durata depășește 42 săptămâni și 6 zile. Verifică datarea și data reală a încheierii.");
 }
+
+export function bloodPressure(value: string) {
+  const match = /^(\d{2,3})\s*[/]\s*(\d{2,3})$/.exec(value.trim());
+  if (!match) return;
+  const systolic = Number(match[1]), diastolic = Number(match[2]);
+  if (systolic <= diastolic || diastolic <= 0) return;
+  return { systolic, diastolic };
+}

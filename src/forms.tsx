@@ -19,6 +19,21 @@ export const demographics: Field[] = [
   ["email", "E-mail", "email"],
   yes("draft", "Fișă în ciornă"),
 ];
+export const clinicalProfile: Field[] = [
+  choices("blood", "Grupă documentată", "", "0", "A", "B", "AB"),
+  choices("rh", "Rh documentat", "", "Pozitiv", "Negativ"),
+  ["thrombophilia", "Trombofilie asociată", "area"],
+  ["ogttDate", "Data testului de toleranță la glucoză", "date"],
+  choices("ogttUnit", "Unitate glucoză", "", "mg/dL", "mmol/L"),
+  ["ogttFasting", "Glicemie à jeun", "decimal"],
+  ["ogttOneHour", "Glicemie la 1 oră", "decimal"],
+  ["ogttTwoHours", "Glicemie la 2 ore", "decimal"],
+  ["ogttNotes", "Rezultat și sursa testului de toleranță la glucoză", "area"],
+];
+export const morphologyFields: Field[] = [
+  ["morphologyDate", "Data morfologiei fetale", "date"],
+  ["morphology", "Morfologie fetală (rezultat și sursă)", "area"],
+];
 export const background: Field[] = [
   ["medical", "Antecedente medicale", "area"],
   yes("pinMedical", "Afișează antecedentele medicale în rezumat"),
@@ -82,11 +97,12 @@ export const drugFields: Field[] = [
 ];
 export const visitFields: Field[] = [
   ["notes", "Observații", "area"],
-  ["bp", "Tensiune arterială (mmHg)"],
+  ["bp", "Tensiune arterială (mmHg, ex. 120/80)"],
   ["weight", "Greutate maternă (kg)", "decimal"],
   ["fetal", "Greutate fetală estimată (g)", "decimal"],
   ["labs", "Rezultate de laborator", "area"],
   ["ultrasound", "Ecografie", "area"],
+  ...morphologyFields,
   ["plan", "Planul medicului", "area"],
   ["next", "Data următoarei vizite", "date"],
   ["nextTime", "Ora următoarei vizite", "time"],

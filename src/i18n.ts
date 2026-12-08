@@ -367,6 +367,26 @@ Laborator|Laboratory|Labor
 Plan|Plan|Terv
 
 Neprogramat|Not scheduled|Nincs előjegyezve
+Profil clinic|Clinical profile|Klinikai profil
+Trombofilie asociată|Associated thrombophilia|Társuló trombofília
+Data testului de toleranță la glucoză|Glucose tolerance test date|Glükózterheléses vizsgálat dátuma
+Unitate glucoză|Glucose unit|Vércukor mértékegysége
+Glicemie à jeun|Fasting glucose|Éhomi vércukor
+Glicemie la 1 oră|Glucose at 1 hour|Vércukor 1 óra után
+Glicemie la 2 ore|Glucose at 2 hours|Vércukor 2 óra után
+Rezultat și sursa testului de toleranță la glucoză|Glucose tolerance test result and source|Glükózterhelés eredménye és forrása
+Data morfologiei fetale|Fetal anatomy scan date|Magzati morfológiai vizsgálat dátuma
+Morfologie fetală (rezultat și sursă)|Fetal anatomy scan (result and source)|Magzati morfológia (eredmény és forrás)
+Completează morfologia fetală|Add fetal anatomy scan details|Magzati morfológia kiegészítése
+Tensiune arterială (mmHg, ex. 120/80)|Blood pressure (mmHg, e.g. 120/80)|Vérnyomás (mmHg, pl. 120/80)
+Evoluția tensiunii arteriale (mmHg)|Blood pressure over time (mmHg)|Vérnyomás alakulása (mmHg)
+Sistolică|Systolic|Szisztolés
+Diastolică|Diastolic|Diasztolés
+Data testului nu poate fi în viitor.|The test date cannot be in the future.|A vizsgálat dátuma nem lehet a jövőben.
+Valorile glicemiei trebuie să fie numere pozitive.|Glucose values must be positive numbers.|A vércukorértékeknek pozitív számoknak kell lenniük.
+Selectează unitatea valorilor glicemiei.|Select the glucose unit.|Válaszd ki a vércukor mértékegységét.
+Data morfologiei nu poate fi în viitor.|The scan date cannot be in the future.|A vizsgálat dátuma nem lehet a jövőben.
+Introdu tensiunea în format sistolică/diastolică, de exemplu 120/80.|Enter blood pressure as systolic/diastolic, e.g. 120/80.|Add meg a vérnyomást szisztolés/diasztolés formában, pl. 120/80.
 `;
 for (const line of entries.trim().split("\n")) {
   const [ro, en, hu] = line.split("|");

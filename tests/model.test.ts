@@ -69,3 +69,10 @@ test("Validarea datării respinge intervalele imposibile și păstrează sarcina
   assert.doesNotThrow(() => validatePregnancy({ id: "g", lmp: "2025-01-01", end: "2025-09-01", status: "Încheiată" }, current));
   assert.throws(() => validatePregnancy({ id: "g", lmp: "2025-01-01", end: "2025-12-01" }, current), /42/);
 });
+
+test("Tensiunea arterială separă valorile și tolerează formatul anterior", async () => {
+  const { bloodPressure } = await import("../src/model.ts");
+  assert.deepEqual(bloodPressure("120/80"), { systolic: 120, diastolic: 80 });
+  assert.deepEqual(bloodPressure(" 130 / 85 "), { systolic: 130, diastolic: 85 });
+  for (const value of ["", "120", "80/120", "abc", "0/0"]) assert.equal(bloodPressure(value), undefined);
+});
