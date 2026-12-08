@@ -18,7 +18,7 @@ npm run seed
 npm run dev
 ```
 
-Deschide **http://127.0.0.1:3000** pe calculatorul pe care rulează emulatoarele. Conectează-te cu **medic@cabinet.test** și parola **Cabinet-Demo-2026**. Sesiunea este în memorie. Reîncărcarea paginii cere autentificare. Browserul contactează Firestore pe 127.0.0.1:8180, iar serverul local intermediază autentificarea pe 127.0.0.1:9099.
+Deschide **http://127.0.0.1:3000** pe calculatorul pe care rulează emulatoarele. Conectează-te cu **medic@cabinet.test** și parola **Cabinet-Demo-2026**. Sesiunea de autentificare se păstrează în browser până la deconectare, inclusiv după reîncărcarea paginii. Navigarea între ecrane permite Înapoi și Înainte în browser. Browserul contactează Firestore pe 127.0.0.1:8180, iar serverul local intermediază autentificarea pe 127.0.0.1:9099.
 
 Seed-ul poate fi rulat din nou și păstrează cabinetul existent. Pentru oprire, folosește Ctrl+C în terminalul serverului și apoi în cel al emulatoarelor. Așteaptă exportul complet. Comanda de pornire importă automat ultimul export din `.demo-state`. O terminare forțată poate pierde modificările de după ultimul export. Exporturile, fișierele PDF și jurnalul conțin date din fișe.
 

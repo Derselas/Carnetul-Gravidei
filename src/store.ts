@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app";
 import {
   getAuth,
   connectAuthEmulator,
-  inMemoryPersistence,
+  browserLocalPersistence,
   setPersistence,
 } from "firebase/auth";
 import {
@@ -26,7 +26,7 @@ const app = initializeApp(online ? {
 });
 export const auth = getAuth(app);
 if (!online) connectAuthEmulator(auth, window.location.origin, { disableWarnings: true });
-export const ready = setPersistence(auth, inMemoryPersistence);
+export const ready = setPersistence(auth, browserLocalPersistence);
 export const db = getFirestore(app);
 if (!online) connectFirestoreEmulator(db, "127.0.0.1", 8180);
 export function group(k: string) {

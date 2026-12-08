@@ -1,5 +1,4 @@
 import { t } from "./i18n";
-import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import {
   defaultCalendarColor,
@@ -17,14 +16,19 @@ export function Calendar({
   data,
   act,
   open,
+  view,
+  onChange,
 }: {
   data: Data;
+  view: { date: string; month: boolean; selected: string };
+  onChange: (view: { date: string; month: boolean; selected: string }) => void;
   act: Actions;
   open: (p: string, g: string) => void;
 }) {
-  const [date, go] = useState(today()),
-    [month, setMonth] = useState(false),
-    [selected, select] = useState(today());
+  const { date, month, selected } = view;
+  const go = (date: string) => onChange({ ...view, date });
+  const setMonth = (month: boolean) => onChange({ ...view, month });
+  const select = (selected: string) => onChange({ ...view, selected });
   const first = month ? date.slice(0, 7) + "-01" : date,
     offset = (new Date(first + "T12:00Z").getUTCDay() + 6) % 7,
     start = shift(first, -offset);

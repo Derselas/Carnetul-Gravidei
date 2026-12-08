@@ -212,6 +212,13 @@ function avatar(p: Row) {
     </span>
   );
 }
+type Navigation = { uid: string; page: string; pid: string; gid: string };
+function navigationFor(uid: string): Navigation {
+  const saved = window.history.state?.carnet;
+  return saved?.uid === uid && ["Panou general", "Paciente", "Calendar", "Fișă"].includes(saved.page)
+    && typeof saved.pid === "string" && typeof saved.gid === "string"
+    ? saved : { uid, page: "Panou general", pid: "", gid: "" };
+}
 function Clinic({ user }: { user: User }) {
   const shiftKey = "carnet-shift-" + user.uid;
   const [night, setNight] = useState(() => {
@@ -230,13 +237,32 @@ function Clinic({ user }: { user: User }) {
   const [rawData, setData] = useState<Data>(empty),
     [loaded, load] = useState(false),
     [error, fail] = useState(false),
-    [page, setPage] = useState("Panou general"),
-    [pid, setP] = useState(""),
-    [gid, setG] = useState(""),
     [form, show] = useState<FormSpec | null>(null),
     [filter, setFilter] = useState("Toate"),
     [query, search] = useState(""),
     [menu, toggle] = useState(false);
+  const [calendarView, setCalendarView] = useState({ date: today(), month: false, selected: today() });
+  const [navigation, setNavigation] = useState(() => navigationFor(user.uid));
+  const { page, pid, gid } = navigation;
+  function navigate(next: Navigation) {
+    if (JSON.stringify(next) === JSON.stringify(navigation)) return;
+    const routes: Record<string, string> = { "Panou general": "dashboard", Paciente: "patients", Calendar: "calendar", "Fișă": "record" };
+    window.history.pushState({ ...window.history.state, carnet: next }, "", "#" + routes[next.page]);
+    setNavigation(next);
+    show(null);
+    toggle(false);
+  }
+  function setG(id: string) { navigate({ ...navigation, gid: id }); }
+  useEffect(() => {
+    window.history.replaceState({ ...window.history.state, carnet: navigationFor(user.uid) }, "");
+    const restore = () => {
+      setNavigation(navigationFor(user.uid));
+      show(null);
+      toggle(false);
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [user.uid]);
   useEffect(() => {
     let alive = true;
     const subs: (() => void)[] = [];
@@ -306,13 +332,11 @@ function Clinic({ user }: { user: User }) {
     toggle(false);
   }
   function nav(v: string) {
-    setPage(v);
+    navigate({ ...navigation, page: v });
     toggle(false);
   }
   function open(p: string, g?: string) {
-    setP(p);
-    setG(g || "");
-    nav("Fișă");
+    navigate({ ...navigation, page: "Fișă", pid: p, gid: g || "" });
   }
   const act = actions(data, show, open),
     p = data.patients.find((x) => x.id === pid),
@@ -434,9 +458,7 @@ function Clinic({ user }: { user: User }) {
             <div className="panel details">{t("Acces refuzat sau conexiune indisponibilă.")}</div>
           ) : !loaded ? (
             <p>{t("Se încarcă fișele…")}</p>
-          ) : page === "Calendar" ? (
-            <Calendar data={data} act={act} open={open} />
-          ) : page === "Fișă" && p ? (
+          ) : page === "Calendar" ? <Calendar data={data} act={act} open={open} view={calendarView} onChange={setCalendarView} /> : page === "Fișă" && p ? (
             <RecordView
               key={p.id}
               p={p}
@@ -637,7 +659,18 @@ function Clinic({ user }: { user: User }) {
 function App() {
   useLanguage();
   const [user, set] = useState<User | null | undefined>();
-  useEffect(() => onAuthStateChanged(auth, set), []);
+  useEffect(() => {
+    let alive = true;
+    let unsubscribe = () => {};
+    ready.then(() => {
+      if (!alive) return;
+      unsubscribe = onAuthStateChanged(auth, value => {
+        if (!value) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        set(value);
+      });
+    }).catch(() => { if (alive) set(null); });
+    return () => { alive = false; unsubscribe(); };
+  }, []);
   return user === undefined ? (
     <p>{t("Se deschide cabinetul…")}</p>
   ) : user ? (
