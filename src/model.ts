@@ -35,6 +35,8 @@ export function dating(p: Row | undefined) {
 }
 export const defaultCalendarColor = "#785988";
 export function pregnancyPeriod(g: Row, currentDate: string) {
+  if (g.due && g.lmp && (day(g.due) <= day(g.lmp) || day(g.due) - day(g.lmp) > maxPregnancyDays))
+    throw Error("Intervalul dintre DUM și DPN este nevalid. Verifică datarea.");
   const due = dating(g);
   if (!due) return;
   const start = shift(due, -280);
@@ -95,4 +97,27 @@ export function historySummary(
 }
 export function visitGA(v: Row, p: Row | undefined) {
   return v.status === "Efectuată" ? v.ga || "—" : ga(dating(p), v.date);
+}
+
+
+// Upper input bound for reviewing dating, expressed in gestational days.
+export const maxPregnancyDays = 42 * 7 + 6;
+export function validatePregnancy(g: Row, currentDate = today()) {
+  const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(day(value)) && shift(value, 0) === value;
+  for (const key of ["lmp", "due", "end", "confirmed", "scan"]) {
+    if (g[key] && !validDate(g[key])) throw Error("Verifică datele calendaristice ale sarcinii.");
+  }
+  if (g.lmp && g.lmp > currentDate) throw Error("DUM nu poate fi în viitor.");
+  if (g.end && g.end > currentDate) throw Error("Data reală a încheierii nu poate fi în viitor.");
+  if (g.confirmed && g.confirmed > currentDate) throw Error("Data confirmării nu poate fi în viitor.");
+  if (g.due && g.lmp && (day(g.due) <= day(g.lmp) || day(g.due) - day(g.lmp) > maxPregnancyDays))
+    throw Error("Intervalul dintre DUM și DPN este nevalid. Verifică datarea.");
+  const due = dating(g);
+  if (!due) return;
+  const start = shift(due, -280);
+  const end = g.end || currentDate;
+  if (end < start) throw Error("Datarea plasează începutul sarcinii după data de referință. Verifică DPN.");
+  if (day(end) - day(start) > maxPregnancyDays)
+    throw Error("Durata depășește 42 săptămâni și 6 zile. Verifică datarea și data reală a încheierii.");
 }

@@ -56,3 +56,16 @@ test("Perioada în calendar urmărește datarea și încheierea reală", async (
   assert.deepEqual(pregnancyPeriod({ ...g, due: "2026-10-09", end: "2026-09-20", status: "Încheiată" }, "2026-10-10"), { start: "2026-01-02", end: "2026-09-20" });
   assert.equal(pregnancyPeriod({ id: "g" }, "2026-03-01"), undefined);
 });
+
+test("Validarea datării respinge intervalele imposibile și păstrează sarcina încheiată", async () => {
+  const { validatePregnancy, shift } = await import("../src/model.ts");
+  const current = "2026-12-08";
+  const lmp = shift(current, -300);
+  assert.doesNotThrow(() => validatePregnancy({ id: "g", lmp }, current));
+  assert.throws(() => validatePregnancy({ id: "g", lmp: shift(current, -301) }, current), /42/);
+  assert.throws(() => validatePregnancy({ id: "g", lmp: "2026-02-30" }, current), /calendaristice/);
+  assert.throws(() => validatePregnancy({ id: "g", lmp: "2027-01-01" }, current), /viitor/);
+  assert.throws(() => validatePregnancy({ id: "g", due: "2028-01-01" }, current), /DPN/);
+  assert.doesNotThrow(() => validatePregnancy({ id: "g", lmp: "2025-01-01", end: "2025-09-01", status: "Încheiată" }, current));
+  assert.throws(() => validatePregnancy({ id: "g", lmp: "2025-01-01", end: "2025-12-01" }, current), /42/);
+});

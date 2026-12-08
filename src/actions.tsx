@@ -1,4 +1,4 @@
-import { defaultCalendarColor } from "./model";
+import { defaultCalendarColor, validatePregnancy } from "./model";
 import {
   today,
   dating,
@@ -95,6 +95,7 @@ export function actions(
           throw Error(
             "Pentru confirmarea DPN completează metoda, sursa, medicul și data confirmării.",
           );
+        validatePregnancy({ ...g, ...clean(v), status: g?.status ?? "Activă" } as Row);
         const revisions = [...(g?.revisions ?? [])];
         if (g && g.due !== v.due)
           revisions.push({
@@ -211,6 +212,8 @@ export function actions(
       reason: true,
       submit: async (v, r) => {
         if (!v.result) throw Error("Selectează rezultatul sarcinii.");
+        if (!v.end) throw Error("Completează data reală a încheierii.");
+        validatePregnancy({ ...g, ...clean(v), status: "Încheiată" } as Row);
         await save(
           [
             write(

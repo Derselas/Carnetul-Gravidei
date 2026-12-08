@@ -413,9 +413,9 @@ export function RecordView({
           {pregnancies
             .filter((x) => x.end)
             .map((x) => (
-              <p key={x.id}>
-                {fmt(x.end)} · {x.result} · {x.mode}
-              </p>
+              <button className="lineBtn" key={x.id} onClick={() => { select(x.id); setTab("Sarcină"); }}>
+                {fmt(x.end)} · {x.result} · {x.mode} · Deschide sarcina încheiată
+              </button>
             ))}
         </div>
       ) : (
