@@ -59,7 +59,6 @@ import {
 } from "./model";
 import { actions } from "./actions";
 import { Form, type FormSpec } from "./forms";
-import { CalendarConnection } from "./CalendarConnection";
 import { RecordView, byDate } from "./Record";
 import { Calendar } from "./Calendar";
 import { Brand, Botanical } from "./Brand";
@@ -629,7 +628,6 @@ function Clinic({ user }: { user: User }) {
               </div>
             </>
           )}
-          {online && loaded && !error && <CalendarConnection uid={user.uid} data={data} selected={page === "Fișă" ? g : undefined} />}
         </div>
       </main>
       {form && <Form spec={form} close={() => show(null)} />}
